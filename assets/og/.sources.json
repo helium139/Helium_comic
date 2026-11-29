@@ -396,6 +396,15 @@
       "cover_width": 427,
       "cover_height": 615,
       "image_sha256": "adb75716bbf20fbbfb96b87eac587dbbe675e966285bdefb11128571500ea1a7"
+    },
+    "nguoi-tinh-ien-loan": {
+      "url": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/nguoi-tinh-ien-loan/cover-a5077b5c-91cf-4e0e-971f-238b89de24d6.webp",
+      "etag": "\"41a1bdaa6d8233b1a4f93b47137305de\"",
+      "last_modified": "Sun, 29 Nov 2026 10:19:48 GMT",
+      "cover_sha256": "a9b1740c980f326a6d16f32666c6d6196cc126aa9baaa6394f2ba414eb61671f",
+      "cover_width": 720,
+      "cover_height": 720,
+      "image_sha256": "4ceba33a49f996dc56c673c3e5a47d63811c0d195fdbd1d21d71e16017938488"
     }
   }
 }
