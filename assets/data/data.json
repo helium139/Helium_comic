@@ -12458,7 +12458,7 @@
         ],
         "description": "Nam chính sinh ra trong một gia tộc pháp sư trừ tà nổi tiếng. Sau tám năm xa cách, anh gặp lại mối tình đầu Song Hyeon tại lễ cưới của anh ấy, đồng thời tái ngộ Seong Hwa, người em họ của Song Hyeon.\nSeong Hwa đã thầm yêu nam chính suốt nhiều năm. Biết anh vẫn chưa thể buông bỏ Song Hyeon, cậu quyết định lợi dụng gương mặt có nhiều nét tương đồng với người ấy để lên giường cùng anh.\nHai người dần bị đối phương thu hút, tình cảm cũng theo đó mà nảy nở. Thế nhưng, nam chính lại che giấu Seong Hwa một lý do chí mạng khiến cậu tuyệt đối không được phép yêu mình...",
         "adminPick": true,
-        "pickOrder": 2,
+        "pickOrder": 1,
         "chapters": [
             {
                 "id": 1,
@@ -14300,8 +14300,8 @@
         "isRawCaughtUp": true,
         "teamId": "heliumtg",
         "team": "HeliumTG",
-        "adminPick": true,
-        "pickOrder": 1,
+        "adminPick": false,
+        "pickOrder": 999,
         "chapters": [
             {
                 "id": 1,
@@ -14570,7 +14570,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 3,
+        "pickOrder": 2,
         "chapters": [
             {
                 "id": 1,
@@ -14904,7 +14904,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 4,
+        "pickOrder": 3,
         "chapters": [
             {
                 "id": 1,
@@ -16348,7 +16348,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 5,
+        "pickOrder": 4,
         "chapters": [
             {
                 "id": 1,
@@ -16641,7 +16641,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 6,
+        "pickOrder": 5,
         "chapters": [
             {
                 "id": 1,
@@ -16866,7 +16866,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 7,
+        "pickOrder": 6,
         "chapters": [
             {
                 "id": 1,
@@ -17140,7 +17140,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 8,
+        "pickOrder": 7,
         "chapters": [
             {
                 "id": 1,
@@ -17209,7 +17209,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 9,
+        "pickOrder": 8,
         "chapters": [
             {
                 "id": 1,
@@ -17430,7 +17430,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 10,
+        "pickOrder": 9,
         "chapters": [
             {
                 "id": 1,
@@ -17837,5 +17837,33 @@
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/double-black/cover-995da59f-cc1e-422c-94d4-721fa41174b8.webp"
+    },
+    "nguoi-tinh-ien-loan": {
+        "title": "Người Tình Điên Loạn",
+        "original_title": "[동떡동락 단편선] 스위트 달링 매드니스, Sweet Darling Madness",
+        "author": "LAPIS",
+        "status": "Ongoing",
+        "description": "Mang trong mình chứng rối loạn nhân cách chống đối xã hội từ khi sinh ra, Seong Jun vốn đã cảm thấy chán ngán cuộc sống tầm thường.\n\nSau khi bị đàn anh đánh cắp công trình luận văn mà mình đã dày công chuẩn bị suốt một thời gian dài, Seong Jun mất đi ý chí sống và bước lên lan can sân thượng.\n\n“…Nhưng tại sao mình lại phải chết?”\n\nKế hoạch đột ngột thay đổi.\n\nQuyết định giết chết tên đàn anh, Seong Jun chuẩn bị mọi thứ thật chu toàn rồi mở cánh cửa phòng câu lạc bộ, nơi hắn đáng lẽ đang có mặt.\n\nThế nhưng, thứ chờ đợi cậu bên trong lại là một tên sát nhân tuyệt đẹp, toàn thân nhuốm đầy máu.",
+        "tags": [
+            "Bl",
+            "Truyện Ngắn",
+            "Hiện Đại",
+            "H Nặng",
+            "Phi Đạo Đức",
+            "Quan Hệ Trên Dưới",
+            "Cường Công",
+            "Công Đeo Kính",
+            "Mỹ Nam Công",
+            "Cường Thụ",
+            "Mỹ Nhân Thụ",
+            "Phóng Đãng Thụ"
+        ],
+        "isRawCaughtUp": false,
+        "teamId": "heliumtg",
+        "team": "HeliumTG",
+        "adminPick": true,
+        "pickOrder": 10,
+        "chapters": [],
+        "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/nguoi-tinh-ien-loan/cover-a5077b5c-91cf-4e0e-971f-238b89de24d6.webp"
     }
 }
