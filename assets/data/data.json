@@ -17426,7 +17426,7 @@
             "Bạn Thuở Nhỏ",
             "Sống Chung"
         ],
-        "isRawCaughtUp": false,
+        "isRawCaughtUp": true,
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
