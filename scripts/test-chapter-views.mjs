@@ -123,7 +123,7 @@ test('reader adapter rejects missing/broken first pages, initializes once, and t
     const source = (await readFile(new URL('../assets/js/chapter-views.js', import.meta.url), 'utf8'))
         .replace(/^import .*;\r?\n/gm, '').replace(/export /g, '');
     let initialized = 0, ready = 0;
-    const context = { VIEW_TRACKING_ENABLED: false, createAccountingStatus: () => () => {},auth: {}, onAuthStateChanged: () => () => {}, viewCallable: () => async () => ({}),
+    const context = { viewConfig: {}, createAccountingStatus: () => () => {},auth: {}, onAuthStateChanged: () => () => {}, viewCallable: () => async () => ({}),
         localStorage: { getItem: () => null, setItem() {} }, crypto: { randomUUID: () => '00000000-0000-4000-8000-000000000000' },
         document: {}, window: {}, performance: { now: () => 0 },
         createActiveViewSession() { initialized++; return { ready() { ready++; }, dispose() {} }; }
@@ -135,7 +135,7 @@ test('reader adapter rejects missing/broken first pages, initializes once, and t
     context.startChapterViews({ ...data, manga: null }); assert.equal(initialized, 0);
     data.firstImage.naturalWidth = 100;
     context.startChapterViews(data); assert.equal(initialized, 0);
-    context.VIEW_TRACKING_ENABLED = true;
+    context.viewConfig.VIEW_TRACKING_ENABLED = true;
     context.startChapterViews(data); context.startChapterViews(data);
     assert.equal(initialized, 1); assert.equal(ready, 1);
     context.crypto = {};
