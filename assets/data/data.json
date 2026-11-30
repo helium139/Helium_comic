@@ -17284,6 +17284,21 @@
                     "12.jpg",
                     "13.jpg"
                 ]
+            },
+            {
+                "id": 3,
+                "title": "Chap 3 - Một Nhân Cách Khác?",
+                "createAt": "2026-11-30T13:31:17.710Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/oan-gia-ngo-hep/chap3",
+                "pages": 6,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg",
+                    "6.jpg"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/oan-gia-ngo-hep/cover-647cc33d-ef67-4083-9c91-17710a185fec.webp"
