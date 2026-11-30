@@ -3024,6 +3024,31 @@
                     "27.jpg",
                     "28.webp"
                 ]
+            },
+            {
+                "id": 26,
+                "title": "Chap 26 - Mùa Hè Đến",
+                "createAt": "2026-11-30T10:32:36.530Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/tro-tan/chap26",
+                "pages": 16,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg",
+                    "6.jpg",
+                    "7.jpg",
+                    "8.jpg",
+                    "9.jpg",
+                    "10.jpg",
+                    "11.jpg",
+                    "12.jpg",
+                    "13.jpg",
+                    "14.jpg",
+                    "15.jpg",
+                    "16.jpg"
+                ]
             }
         ],
         "isRawCaughtUp": true
