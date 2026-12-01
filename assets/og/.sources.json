@@ -405,15 +405,6 @@
       "cover_width": 720,
       "cover_height": 720,
       "image_sha256": "4ceba33a49f996dc56c673c3e5a47d63811c0d195fdbd1d21d71e16017938488"
-    },
-    "tet": {
-      "url": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/tet/cover-a4e19d0a-7c28-4aea-aabb-cac1540494b8.webp",
-      "etag": "\"0c892099f3a421946a0c5c853ecf38b9\"",
-      "last_modified": "Tue, 01 Dec 2026 20:38:08 GMT",
-      "cover_sha256": "68713ec36a5e969262c0e6ac461d2f345306df0a389055c3168248f60c70317f",
-      "cover_width": 480,
-      "cover_height": 696,
-      "image_sha256": "3487dc439cd78c5c3032ffe0d7cdfdfdb189acd87fe279f9f7d732bd4d261a2d"
     }
   }
 }
