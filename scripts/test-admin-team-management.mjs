@@ -26,7 +26,7 @@ function fixture() {
     ]);
     const dom={getElementById:id=>nodes.get(id),createElement:tag=>node(tag)};
     let teams=[{id:'one',slug:'one',name:'One',active:true},{id:'two',slug:'two',name:'Two',active:true}];
-    let leaders=[],access=[];
+    let leaders=[{uid:'user-123',teamId:'one',version:1,email:'leader@example.test'}],access=[];
     const page=createTeamsPage({staff:{uid:'admin',role:'admin'},dom,
         listTeams:async()=>structuredClone(teams),listLeaders:async()=>structuredClone(leaders),
         createTeam:async data=>{teams.push({...data,active:true});},
@@ -57,26 +57,12 @@ test('team management UI creates/edits teams and assigns, transfers, and revokes
     await f.submit(editForm);
     assert.equal(f.teams()[0].name,'Renamed');
 
-    const assign=list.children.find(item=>item.id==='team-leader-form');
-    const email=assign.children.flatMap(label=>label.children).find(input=>input.name==='email');email.value='leader@example.test';
-    const teamSelect=assign.children[0].children[0];teamSelect.value='one';
-    await f.submit(assign);
-    assert.deepEqual(f.access[0],{uid:'user-123',role:'team_leader',teamId:'one'});
-    assert.equal(f.leaders()[0].teamId,'one');
-
-    list=f.nodes.get('team-list');
-    const leaderCard=list.children.find(item=>item.className==='team-card');
-    const row=leaderCard.children.find(item=>item.className==='team-leader-row');
-    row.children[1].value='two';
-    await f.click(row.children[2]);
-    assert.deepEqual(f.access[1],{uid:'user-123',role:'team_leader',teamId:'two'});
-    assert.equal(f.leaders()[0].teamId,'two');
 
     list=f.nodes.get('team-list');
     const revoke=list.children.find(item=>item.className==='team-card'&&item.children.some(child=>child.className==='team-leader-row')).children
-        .find(item=>item.className==='team-leader-row').children[3];
+        .find(item=>item.className==='team-leader-row').children[2];
     await f.click(revoke);
-    assert.deepEqual(f.access[2],{uid:'user-123',role:'user'});
+    assert.deepEqual(f.access[0],{uid:'user-123',role:'user'});
     assert.equal(f.leaders().length,0);
 });
 

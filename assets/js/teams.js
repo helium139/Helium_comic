@@ -32,8 +32,9 @@ export function normalizeTeams(values) {
 }
 
 let pendingTeams;
-export function getTeams() {
-    if (!pendingTeams) pendingTeams = fetch("/assets/data/teams.json")
+export function getTeams(force=false) {
+    if(force)pendingTeams=null;
+    if (!pendingTeams) pendingTeams = fetch("/assets/data/teams.json",{cache:"no-store"})
         .then(response => {
             if (!response.ok) throw new Error("Unable to load team metadata");
             return response.json();

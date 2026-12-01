@@ -47,6 +47,18 @@
                 <div id="team-list" class="team-list"></div>
             </section>
         </div>
+        <dialog id="team-leader-dialog" class="team-modal">
+            <form id="team-leader-modal-form" class="team-modal-form">
+                <h2 id="team-leader-dialog-title">Gán Team Leader</h2>
+                <input type="hidden" name="teamId">
+                <label>Email Team Leader<input name="email" type="email" maxlength="320" autocomplete="email" required></label>
+                <p id="team-leader-dialog-status" class="dashboard-muted" role="status"></p>
+                <div class="team-modal-actions">
+                    <button type="button" id="team-leader-dialog-cancel">Hủy</button>
+                    <button type="submit" class="team-primary">Xác nhận</button>
+                </div>
+            </form>
+        </dialog>
     </main>
     <script type="module" src="/admin/teams.js"></script>
     <script src="/admin/menu.js"></script>

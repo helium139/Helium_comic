@@ -1462,10 +1462,14 @@ color:white;
 #reports-refresh,#reports-more,#report-rows button{background:#1e3a5f;color:#bfdbfe;border-radius:6px;padding:8px 12px;cursor:pointer}
 #report-rows a{color:#bfdbfe}#report-rows button:disabled{opacity:.5}#reports-status{margin:12px 0}
 .sidebar [data-admin-team-link][hidden],#teams-content[hidden]{display:none}
-.team-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:18px}
+.team-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin-top:12px}
 .team-form label{display:grid;gap:7px;color:#cbd5e1}
-.team-form input,.team-form textarea,.team-form select,.team-leader-row select{width:100%;padding:10px 12px;border:1px solid #475569;border-radius:8px;background:#1f2937;color:#f8fafc;font:inherit}
-.team-form textarea{min-height:84px;resize:vertical}
+.team-form input,.team-form textarea,.team-form select,.team-leader-row select{width:100%;height:44px;padding:10px 12px;border:1px solid #475569;border-radius:8px;background:#1f2937;color:#f8fafc;font:inherit;box-sizing:border-box}
+.team-form textarea{height:84px;grid-column:1/-1;resize:vertical}
+.team-form input[type="checkbox"]{width:44px;height:22px;padding:0;appearance:none;border-radius:999px;position:relative;cursor:pointer}
+.team-form input[type="checkbox"]::after{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;border-radius:50%;background:#94a3b8;transition:.15s}
+.team-form input[type="checkbox"]:checked{background:#2563eb;border-color:#2563eb}
+.team-form input[type="checkbox"]:checked::after{left:23px;background:#fff}
 .team-form button,.team-leader-row button,#teams-refresh{align-self:end;background:#1e3a5f;color:#bfdbfe;border-radius:8px;padding:10px 14px}
 .team-form .team-primary{background:#2563eb;color:#fff}
 .team-list{display:grid;gap:18px;margin-top:18px}
@@ -1473,6 +1477,15 @@ color:white;
 .team-card h3,.team-card h4{margin-bottom:10px}.team-card h4{margin-top:20px;color:#cbd5e1}
 .team-leader-row{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,220px) auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #334155}
 #teams-status[data-state="error"]{color:#fca5a5}#teams-status[data-state="success"]{color:#86efac}
+.team-modal{width:min(520px,calc(100vw - 32px));border:1px solid #334155;border-radius:14px;padding:18px;background:#131e31;color:#f8fafc}
+.team-modal::backdrop{background:rgba(2,6,23,.72)}
+.team-modal-form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.team-modal-form label{display:grid;gap:7px;color:#cbd5e1}
+.team-modal-form input{height:44px;padding:10px 12px;border:1px solid #475569;border-radius:8px;background:#1f2937;color:#f8fafc}
+.team-modal-actions{display:flex;justify-content:flex-end;gap:10px}
+.team-modal-actions button{height:44px;padding:0 14px;border:1px solid #475569;border-radius:8px;background:#1e293b;color:#e2e8f0}
+.team-modal-actions .team-primary{border-color:#2563eb;background:#2563eb;color:#fff}
+@media(max-width:700px){.team-form{grid-template-columns:1fr}.team-form textarea{grid-column:auto}.team-card{padding:12px}}
 @media(max-width:700px){.team-leader-row{grid-template-columns:1fr}.team-leader-row button{width:100%}}
 
 /* Manga visibility controls: scoped to the existing editor settings card. */
