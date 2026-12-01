@@ -44,7 +44,11 @@ export function buildSnapshot(month, catalogue, site, teamDocs, mangaDocs, cover
   if (teams.length > 500 || mangas.length > 10000) fail("resource-exhausted", "Monthly report size requires partitioning");
   const snapshot = {schemaVersion: 1, snapshotVersion: 1, month, timezone: "UTC", totalValidViews, teams, mangas,
     catalogueRevision: catalogue.revision, adjustmentPolicy: "Future corrections require separate audited adjustments",
-    ...(coverage?{coverageStatus:coverage.status,coverageGaps:Array.isArray(coverage.gaps)?coverage.gaps:[],evidenceReference:coverage.evidenceReference}:{})};
+    ...(coverage ? {
+      coverageStatus: coverage.status,
+      coverageGaps: Array.isArray(coverage.gaps) ? coverage.gaps : [],
+      evidenceReference: coverage.evidenceReference,
+    } : {})};
   const snapshotHash = createHash("sha256").update(JSON.stringify(snapshot)).digest("hex");
   return {...snapshot, snapshotHash};
 }
