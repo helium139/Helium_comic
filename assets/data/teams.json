@@ -1,22 +1,30 @@
 [
-  {
-    "id": "heliumtg",
-    "name": "HeliumTG",
-    "slug": "heliumtg",
-    "active": true,
-    "avatar": "/assets/images/helium_logo.webp"
-  },
-  {
-    "id": "testteam",
-    "name": "Test Team",
-    "slug": "testteam",
-    "active": true
-  },
-  {
-    "id": "testeam2",
-    "name": "Test Team 2",
-    "slug": "testeam2",
-    "active": true,
-    "avatar": "/assets/images/helium_logo.webp"
-  }
+    {
+        "id": "heliumtg",
+        "name": "HeliumTG",
+        "slug": "heliumtg",
+        "active": true,
+        "avatar": "/assets/images/helium_logo.webp"
+    },
+    {
+        "id": "testteam",
+        "name": "Test Team",
+        "slug": "testteam",
+        "active": true
+    },
+    {
+        "id": "testeam2",
+        "name": "Test Team 2",
+        "slug": "testeam2",
+        "active": true,
+        "avatar": "/assets/images/helium_logo.webp"
+    },
+    {
+        "id": "te-t",
+        "slug": "te-t",
+        "name": "Tét",
+        "active": true,
+        "avatar": "/assets/images/helium_logo.webp",
+        "description": "."
+    }
 ]
