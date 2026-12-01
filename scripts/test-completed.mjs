@@ -43,13 +43,20 @@ test('completed page reuses shared renderer and popularity source with explicit 
     assert.match(homepage, /await loadPopularity\(\)/);
 });
 
-test('shared popularity loader performs one query and retries failures', async () => {
+test('shared popularity loader coalesces Worker requests and retries failures', async () => {
     const vm = await import('node:vm');
+    const {appDataOrigin} = await import('../assets/js/migration-routing.js');
     const source = (await readFile(new URL('../assets/js/popularity.js', import.meta.url), 'utf8'))
-        .replace(/^import .*;$/gm, '').replace('export function', 'function');
+        .replace(/^import .*;\r?\n/gm, '').replace(/export /g, '');
     let calls = 0, fail = true;
-    const context = { db: {}, collection: () => ({}), query: value => value, orderBy: () => ({}),
-        getDocs: async () => { calls++; if (fail) throw Error('offline'); return { docs: [{ id: 'a', data: () => ({ views: 5000 }) }] }; } };
+    const context = {URL, appDataOrigin, location: new URL('https://heliumtg.com/'),
+        fetch: async url => {
+            calls++;
+            assert.equal(url.origin, 'https://helium-view-ledger-prod.mylengoctra06.workers.dev');
+            assert.equal(url.pathname, '/api/manga-stats/ranking');
+            if (fail) throw Error('offline');
+            return {ok: true, json: async () => ({items: [{mangaId: 'a', views: 5000}], next: null})};
+        }};
     vm.createContext(context); vm.runInContext(source, context);
     await assert.rejects(context.loadPopularity(), /offline/);
     fail = false;

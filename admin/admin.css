@@ -1461,6 +1461,19 @@ color:white;
 .sidebar [data-admin-report-link][hidden],#reports-content[hidden],#reports-more[hidden]{display:none}
 #reports-refresh,#reports-more,#report-rows button{background:#1e3a5f;color:#bfdbfe;border-radius:6px;padding:8px 12px;cursor:pointer}
 #report-rows a{color:#bfdbfe}#report-rows button:disabled{opacity:.5}#reports-status{margin:12px 0}
+.sidebar [data-admin-team-link][hidden],#teams-content[hidden]{display:none}
+.team-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:18px}
+.team-form label{display:grid;gap:7px;color:#cbd5e1}
+.team-form input,.team-form textarea,.team-form select,.team-leader-row select{width:100%;padding:10px 12px;border:1px solid #475569;border-radius:8px;background:#1f2937;color:#f8fafc;font:inherit}
+.team-form textarea{min-height:84px;resize:vertical}
+.team-form button,.team-leader-row button,#teams-refresh{align-self:end;background:#1e3a5f;color:#bfdbfe;border-radius:8px;padding:10px 14px}
+.team-form .team-primary{background:#2563eb;color:#fff}
+.team-list{display:grid;gap:18px;margin-top:18px}
+.team-card{padding:18px;border:1px solid #334155;border-radius:12px;background:#131e31}
+.team-card h3,.team-card h4{margin-bottom:10px}.team-card h4{margin-top:20px;color:#cbd5e1}
+.team-leader-row{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,220px) auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #334155}
+#teams-status[data-state="error"]{color:#fca5a5}#teams-status[data-state="success"]{color:#86efac}
+@media(max-width:700px){.team-leader-row{grid-template-columns:1fr}.team-leader-row button{width:100%}}
 
 /* Manga visibility controls: scoped to the existing editor settings card. */
 .manga-editor-options { margin: 24px 0 0; padding: 18px; border: 1px solid #29374e; border-radius: 16px; min-width: 0; background: #131e31; }
@@ -1489,15 +1502,3 @@ color:white;
 /* Compact reuse of the manga settings card in the chapter form. */
 .manga-editor-options.chapter-visibility-options { margin: 18px 0; padding: 14px 16px; border-radius: 12px; }
 .chapter-visibility-options .manga-option-row { padding: 0; }
-.team-view-filter {
-    display: block;
-    max-width: 100%;
-    margin: 12px 0;
-}
-.team-view-filter[hidden] { display: none; }
-.team-view-filter select {
-    display: block;
-    width: 100%;
-    max-width: 360px;
-    margin-top: 6px;
-}

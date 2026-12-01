@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý team · Helium CMS</title>
+    <link rel="stylesheet" href="/admin/admin.css">
+    <link rel="icon" href="/assets/images/helium_logo.webp">
+</head>
+<body>
+    <button id="menuToggleBtn" class="menu-toggle-btn" type="button" aria-label="Mở menu">☰</button>
+    <div id="adminOverlay" class="admin-overlay"></div>
+    <nav class="sidebar" aria-label="CMS">
+        <div class="logo"><img src="/assets/images/helium_logo.webp" alt=""><h2>Helium CMS</h2></div>
+        <a href="/admin/">Dashboard</a>
+        <a href="/admin/manga/">Quản lý truyện</a>
+        <a href="/admin/chapter/">Thêm Chapter</a>
+        <a href="/admin/comments/">Comments</a>
+        <a href="/admin/teams/" class="active" data-admin-team-link hidden>Quản lý team</a>
+        <a href="/admin/reports/" data-admin-report-link hidden>Reports</a>
+        <a href="/">Website</a>
+    </nav>
+    <main id="teams-dashboard" class="content dashboard-page" aria-busy="true">
+        <header class="dashboard-header">
+            <div>
+                <p class="dashboard-eyebrow">Helium CMS</p>
+                <h1>Quản lý team</h1>
+                <p class="dashboard-muted">Chỉ admin. Quyền leader được xác nhận bởi Worker Authority.</p>
+            </div>
+            <button id="teams-refresh" type="button">Tải lại</button>
+        </header>
+        <p id="teams-status" class="dashboard-muted" role="status" aria-live="polite">Đang tải dữ liệu…</p>
+        <div id="teams-content" hidden>
+            <section class="dashboard-manga-section" aria-labelledby="team-create-heading">
+                <h2 id="team-create-heading">Tạo team</h2>
+                <form id="team-create-form" class="team-form">
+                    <label>ID ổn định<input name="id" maxlength="64" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required></label>
+                    <label>Slug<input name="slug" maxlength="64" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required></label>
+                    <label>Tên hiển thị<input name="name" maxlength="120" required></label>
+                    <label>Ảnh đại diện (URL)<input name="avatar" maxlength="500"></label>
+                    <label>Mô tả<textarea name="description" maxlength="500"></textarea></label>
+                    <button class="team-primary" type="submit">Tạo team</button>
+                </form>
+            </section>
+            <section class="dashboard-manga-section" aria-labelledby="team-list-heading">
+                <h2 id="team-list-heading">Team và quyền leader</h2>
+                <div id="team-list" class="team-list"></div>
+            </section>
+        </div>
+    </main>
+    <script type="module" src="/admin/teams.js"></script>
+    <script src="/admin/menu.js"></script>
+</body>
+</html>

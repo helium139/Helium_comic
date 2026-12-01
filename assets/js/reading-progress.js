@@ -1,7 +1,4 @@
-import { db } from "./firebase.js";
-import {
-    collection, doc, getDoc, getDocs, runTransaction, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+import { readerRequest } from "./reader-api.js";
 
 // The catalogue array is the reading order used by previous/next navigation.
 // Keep IDs opaque: decimal IDs and special chapter names need no parsing.
@@ -30,35 +27,34 @@ function share(key, request) {
 }
 
 export function getReadingProgress(uid, mangaId) {
-    return share(JSON.stringify([uid, mangaId]), async () => {
-        const snapshot = await getDoc(doc(db, "users", uid, "history", mangaId));
-        return snapshot.exists() ? snapshot.data() : null;
-    });
+    return readerRequest(uid, "/api/me/history/" + encodeURIComponent(mangaId))
+        .then(result => result.item);
 }
 
 export function getReadingProgressMap(uid) {
-    return share(JSON.stringify([uid]), async () => {
-        const snapshot = await getDocs(collection(db, "users", uid, "history"));
-        return new Map(snapshot.docs.map(item => [item.id, item.data()]));
+    return share(uid, async () => {
+        const entries = new Map();
+        let cursor = null;
+        do {
+            const query = cursor === null ? "" : "?cursor=" + encodeURIComponent(cursor);
+            const page = await readerRequest(uid, "/api/me/history" + query);
+            for (const item of page.items) entries.set(item.id, item);
+            if (page.nextCursor !== null && (typeof page.nextCursor !== "string" ||
+                !page.nextCursor || cursor === page.nextCursor)) {
+                throw new Error("Invalid reading history cursor");
+            }
+            cursor = page.nextCursor;
+        } while (cursor !== null);
+        return entries;
     });
 }
 
 export async function markChapterRead(uid, mangaId, manga, chapterId) {
-    const index = chapterIndex(manga, chapterId);
-    if (index < 0) return false;
-    const reference = doc(db, "users", uid, "history", mangaId);
-    // Compare authoritative progress inside the transaction, including on retry.
-    return runTransaction(db, async transaction => {
-        const snapshot = await transaction.get(reference);
-        const progress = snapshot.exists() ? snapshot.data() : null;
-        if (isChapterRead(manga, chapterId, progress)) return false;
-        transaction.set(reference, {
-            mangaId,
-            chapterId: manga.chapters[index].id,
-            updatedAt: serverTimestamp()
-        }, { merge: true });
-        return true;
-    });
+    if (chapterIndex(manga, chapterId) < 0) return false;
+    const path = "/api/me/history/" + encodeURIComponent(mangaId) +
+        "?chapter=" + encodeURIComponent(chapterId);
+    const result = await readerRequest(uid, path, "PATCH");
+    return result.updated;
 }
 
 export function showProgressError(container, message) {

@@ -14,13 +14,12 @@ test('shared auth dispatch and profile reads preserve freshness and retry after 
         app: {}, db: {}, auth: {},
         getAuth() { return this.auth; },
         observeAuth(auth, callback) { observers++; observer = callback; },
-        doc(db, collection, uid) { return uid; },
-        getDoc(uid) { reads++; return new Promise((resolve, reject) => { settle = { resolve, reject }; }); }
+        readerRequest(uid, path, method) { assert.deepEqual([uid,path,method],["first","/api/me","PUT"]); reads++; return new Promise((resolve, reject) => { settle = { resolve, reject }; }); }
     };
     const source = (await readFile(new URL('../assets/js/firebase-session.js', import.meta.url), 'utf8'))
         .replace(/^import .*;\r?\n/gm, '')
         .replace('export const auth = getAuth(app);', 'export const auth = globalThis.__firebaseTest.auth;');
-    const prelude = 'const { app, db, observeAuth, doc, getDoc } = globalThis.__firebaseTest;\n';
+    const prelude = 'const { app, observeAuth, readerRequest } = globalThis.__firebaseTest;\n';
     try {
         const session = await import('data:text/javascript;base64,' + Buffer.from(prelude + source).toString('base64'));
         const seen = [];
@@ -49,7 +48,7 @@ test('shared auth dispatch and profile reads preserve freshness and retry after 
         const retry = session.getUserSnapshot('first');
         assert.equal(reads, 3);
         settle.resolve({ name: 'new' });
-        assert.deepEqual(await retry, { name: 'new' });
+        assert.deepEqual((await retry).data(), { name: 'new' });
     } finally {
         delete globalThis.__firebaseTest;
     }

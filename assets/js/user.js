@@ -1,6 +1,6 @@
 import { auth, onAuthStateChanged, getUserSnapshot } from "./firebase-session.js";
 
-import { db } from "./firebase.js";
+import { readerRequest } from "./reader-api.js";
 
 import {
     updateProfile
@@ -8,14 +8,8 @@ import {
 from
 "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 
-import {
-    doc,
-    updateDoc
-}
-from
-"https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 
-let currentUserRef = null;
+
 let loadedProfile = null;
 
 
@@ -29,15 +23,8 @@ onAuthStateChanged(auth, async(user)=>{
         return;
     }
 
-    currentUserRef =
-    doc(
-        db,
-        "users",
-        user.uid
-    );
-
-const snap =
-    await getUserSnapshot(user.uid);
+    const snap = await getUserSnapshot(user.uid);
+    if (auth.currentUser !== user) return;
 
     const data =
         snap.data();
@@ -86,19 +73,15 @@ document
         if(!newName || !auth.currentUser || !loadedProfile) return;
         if (newName === loadedProfile.name && newName === auth.currentUser.displayName) return;
 
+        const user = auth.currentUser;
         await updateProfile(
-            auth.currentUser,
+            user,
             {
                 displayName:newName
             }
         );
 
-        await updateDoc(
-    currentUserRef,
-    {
-        name:newName
-    }
-);
+        await readerRequest(user.uid, "/api/me", "PATCH", {name: newName});
 
         alert("Đã cập nhật");
 
@@ -121,12 +104,7 @@ document
 
         if (!auth.currentUser || !loadedProfile || avatar === loadedProfile.avatar) return;
 
-        await updateDoc(
-    currentUserRef,
-    {
-        avatar: avatar
-    }
-);
+        await readerRequest(auth.currentUser.uid, "/api/me", "PATCH", {avatar});
 
         alert("Đã cập nhật avatar");
 

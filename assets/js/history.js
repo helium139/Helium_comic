@@ -2,49 +2,11 @@ import { rawBadge } from "./manga-card.js";
 import { auth, onAuthStateChanged } from "./firebase-session.js";
 import { chapterUrl } from "./routes.js";
 
-import { db }
-from "./firebase.js";
+import { getReadingProgressMap } from "./reading-progress.js";
 
-
-import {
-    collection,
-    getDocs
-}
-from
-"https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
-
-
-async function loadHistory(user){
-
-    const historyRef =
-        collection(
-            db,
-            "users",
-            user.uid,
-            "history"
-        );
-
-    const snapshot =
-        await getDocs(historyRef);
-
-    const history =
-        snapshot.docs.map(doc => ({
-            id: doc.id,
-            ...doc.data()
-        }));
-
-    history.sort((a,b) => {
-
-    const timeA =
-        a.updatedAt?.seconds || 0;
-
-    const timeB =
-        b.updatedAt?.seconds || 0;
-
-    return timeB - timeA;
-
-});
-
+async function loadHistory(user) {
+    const history = [...(await getReadingProgressMap(user.uid)).values()];
+    history.sort((a, b) => (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0));
     renderHistory(history);
 
 }
@@ -75,7 +37,7 @@ async function renderHistory(history){
 
     const chapter =
         manga.chapters.find(
-            c => c.id === item.chapterId
+            c => String(c.id) === String(item.chapterId)
         );
 
     container.innerHTML += `

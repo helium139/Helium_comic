@@ -13,7 +13,7 @@ const teamRow=(teamId,views)=>({scopeId:`team:${teamId}`,parentScopeId:'site',te
 const mangaRow=(teamId,mangaId,views)=>({scopeId:`manga:${teamId}:${mangaId}`,parentScopeId:`team:${teamId}`,teamId,mangaId,kind:'manga',period:month,validViews:views});
 function harness(options={}) {
     const db=options.db||reportDb();let now=Date.parse('2026-11-01T00:10:00Z');
-    if(!options.db){db.data.set(`analyticsScopes/site/periods/${month}`,{validViews:7});for(const row of [teamRow('a',5),teamRow('old',2),mangaRow('a','m',5),mangaRow('old','n',2)])db.data.set(`analyticsScopes/${row.scopeId}/periods/${month}`,row);}
+    if(!options.db){db.data.set('viewSystem/config',{enabled:true,activationAt:new Stamp(Date.parse('2026-10-19T17:28:17.530Z'))});db.data.set(`analyticsScopes/site/periods/${month}`,{validViews:7});for(const row of [teamRow('a',5),teamRow('old',2),mangaRow('a','m',5),mangaRow('old','n',2)])db.data.set(`analyticsScopes/${row.scopeId}/periods/${month}`,row);}
     const files=[],calls={find:0,create:0,populate:0,verify:0};
     const exporter=options.exporter||{async find(){calls.find++;return files;},async verify(id){calls.verify++;return{id};},async create(){calls.create++;const file={id:'sheet_created_123'};files.push(file);return file;},async populate(){calls.populate++;}};
     const service=createReportService({db,catalogue:async()=>source,exporter,folderId:folder,timestamp:ms=>new Stamp(ms),clock:()=>now});
@@ -148,7 +148,7 @@ test('manual validation rejects non-admins, current/future, malformed, preactiva
  for(const actor of [{},{uid:'l',role:'team_leader'},{uid:'u',role:'user'}])await assert.rejects(h.service.generate({month},actor));
  for(const value of ['2026-11','2026-12','2026-13','2026-1','garbage','2026-08'])await assert.rejects(h.service.generate({month:value},admin));
  await assert.rejects(h.service.generate({month,spreadsheetId:'injected'},admin));assert.equal(h.db.writes.length,0);
- const noConfig=harness();await assert.rejects(noConfig.service.generate({month},admin),/availability/);
+ const noConfig=harness();noConfig.db.data.delete('viewSystem/config');await assert.rejects(noConfig.service.generate({month},admin),/Không có dữ liệu theo dõi/);
 });
 test('manual incomplete reports require retry and preserve snapshot and uncertain creation intent',async()=>{
  const h=manualHarness();h.exporter.populate=async()=>{throw new Error('failed');};await assert.rejects(h.service.generate({month},admin));
@@ -159,7 +159,23 @@ test('manual and scheduler share the lease and create at most one Sheet',async()
  const h=manualHarness();await Promise.allSettled([h.service.generate({month},admin),h.service.scheduled({scheduleTime:'2026-11-01T00:10:00Z'})]);assert.equal(h.calls.create,1);assert.equal(h.db.data.get('monthlyReports/'+month).status,'generated');
 });
 test('manual December closes at January UTC boundary and activation month is eligible',async()=>{
- const h=manualHarness();h.setTime(Date.parse('2027-01-01T00:00:00Z'));
+ const h=manualHarness();h.db.data.set('analyticsScopes/site/periods/2026-12',{validViews:0});h.setTime(Date.parse('2027-01-01T00:00:00Z'));
  await h.service.generate({month:'2026-12'},admin);await assert.rejects(h.service.generate({month:'2027-01'},admin));
  const bounds=await h.service.history({},admin);assert.equal(bounds.firstEligibleMonth,'2026-09');assert.equal(bounds.lastEligibleMonth,'2026-12');
+});
+
+test('scheduler uses UTC boundary and does not export a pretracking month or missing aggregate', async()=>{
+ const h=harness();
+ const boundary=Date.parse('2026-10-01T00:00:00.000Z');
+ assert.equal(utcMonths(boundary-1).currentPeriod,'2026-09');
+ assert.equal(utcMonths(boundary).currentPeriod,'2026-10');
+ assert.equal(utcMonths('2026-10-01T07:00:00+07:00').currentPeriod,'2026-10');
+ assert.equal(utcMonths('2026-09-30T20:00:00-04:00').currentPeriod,'2026-10');
+ assert.equal(monthEnd('2026-09'),boundary);
+ await assert.rejects(h.service.scheduled({scheduleTime:'2026-10-01T00:10:00Z'}),/Không có dữ liệu theo dõi/);
+ assert.equal(h.db.data.has('monthlyReports/2026-09'),false);
+ h.db.data.delete('analyticsScopes/site/periods/2026-10');
+ await assert.rejects(h.service.scheduled({scheduleTime:'2026-11-01T00:10:00Z'}),/Không có dữ liệu theo dõi/);
+ assert.equal(h.db.data.get('monthlyReports/2026-10').status,'failed');
+ assert.equal(h.calls.create,0);
 });

@@ -1,8 +1,7 @@
 import { clearStaffNavigation, updateStaffNavigation } from "./staff-navigation.js";
-import { createDefaultProfile } from "./user-profile.js";
+import { escapeHTML, imageURL } from "./manga-card.js";
 import "./retire-chapter-push.js";
 import { auth, onAuthStateChanged, getUserSnapshot } from "./firebase-session.js";
-import { db } from "./firebase.js";
 
 import {
     signOut
@@ -11,12 +10,7 @@ from
 "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 
 
-import {
-    doc,
-    setDoc
-}
-from
-"https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
 
 
 let authVersion = 0;
@@ -35,28 +29,12 @@ onAuthStateChanged(
 
         if(user){
 
-            const userRef =
-    doc(
-        db,
-        "users",
-        user.uid
-    );
-
-
-const userSnap =
-    await getUserSnapshot(user.uid);
-
-let userData = {};
-
-if(userSnap.exists()){
-
-    userData = userSnap.data();
-
-}else{
-
-    userData = createDefaultProfile(user);
-    await setDoc(userRef, userData);
-}
+            let userData;
+            try {
+                userData = (await getUserSnapshot(user.uid)).data();
+            } catch {
+                userData = {name: user.displayName, avatar: user.photoURL};
+            }
             if (version !== authVersion || auth.currentUser !== user) return;
             userBox.innerHTML = `
             
@@ -64,13 +42,13 @@ if(userSnap.exists()){
             <a href="/user/" class="user-link">
 
                 <img 
-                    src="${userData.avatar || user.photoURL}"
+                    src="${escapeHTML(imageURL(userData.avatar || user.photoURL) || "/assets/images/helium_logo.webp")}"
                     class="user-avatar"
                     alt="avatar"
                 >
 
                 <span>
-                    ${userData.name || user.displayName}
+                    ${escapeHTML(userData.name || user.displayName)}
                 </span>
                 </a>
                 <button id="logout-btn">

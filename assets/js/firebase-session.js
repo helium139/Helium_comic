@@ -1,6 +1,6 @@
-import { app, db } from "./firebase.js";
+import { app } from "./firebase.js";
 import { getAuth, onAuthStateChanged as observeAuth } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
-import { doc, getDoc } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+import { readerRequest } from "./reader-api.js";
 
 export const auth = getAuth(app);
 const subscribers = new Set();
@@ -33,7 +33,7 @@ export function onAuthStateChanged(instance, callback) {
 const pendingProfiles = new Map();
 export function getUserSnapshot(uid) {
     if (!pendingProfiles.has(uid)) {
-        const request = getDoc(doc(db, "users", uid)).finally(() => {
+        const request = readerRequest(uid, "/api/me", "PUT").then(profile => ({exists: () => true, data: () => profile})).finally(() => {
             pendingProfiles.delete(uid);
         });
         pendingProfiles.set(uid, request);

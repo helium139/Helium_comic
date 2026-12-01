@@ -1,6 +1,5 @@
 import { paginateMangas, renderPagination, MANGA_PAGE_SIZE } from '../admin/pagination.mjs';
 import { bindUploadProgress } from '../admin/upload-progress.mjs';
-import {defaultTeamView, inTeamView, renderTeamView} from '../admin/team-view.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -22,24 +21,43 @@ const fixtures = {
     legacy: { team: 'HeliumTG', title: 'Legacy without ownership', status: 'Ongoing', chapters: [], tags: [] }
 };
 function identity(role, teamId) {
-    return { uid: role, getIdTokenResult: async () => ({ claims: { role, ...(teamId ? { teamId } : {}) } }) };
+    const uid = [role || 'unprivileged', teamId].filter(Boolean).join(':');
+    return { uid, getIdTokenResult: async () => ({ claims: { role, ...(teamId ? { teamId } : {}) } }) };
 }
 const helpersContext = { serverTimestamp() {}, getTeamById: async id => {
     const team = registry.find(team => team.id === id);
     if (!team) throw new Error('Unknown team ownership');
     return team;
 } };
+async function asCurrentUser(user, run) {
+    helpersContext.viewCallable = () => async () => {
+        if (user.uid === leader.uid) return leader;
+        const [role, teamId] = user.uid.split(':');
+        return {uid: user.uid, role: role === 'unprivileged' ? 'user' : role === 'old' ? 'admin' : role, teamId};
+    };
+    return run();
+}
 vm.createContext(helpersContext);
 vm.runInContext(strip(await read('assets/js/user-profile.js')), helpersContext);
+vm.runInContext(strip(await read('assets/js/migration-staff.js')), helpersContext);
 vm.runInContext(strip(await read('assets/js/staff-access.js')), helpersContext);
-const helpers = helpersContext;
+const helpers = {...helpersContext,
+    getStaffContext: (user, profile) => asCurrentUser(user, () => helpersContext.getStaffContext(user, profile))};
+
+test('D1 staff adapter refreshes changed claims and rejects versions still pending',async()=>{
+ const context={MIGRATION_ROUTING:{authority:'cloudflare'},viewCallable:()=>async()=>({uid:'u',role:'admin',accessVersion:2})};vm.createContext(context);
+ vm.runInContext(strip(await read('assets/js/migration-staff.js')),context);
+ const forced=[];const user={uid:'u',getIdTokenResult:async force=>{forced.push(force);return {claims:{role:'admin',accessVersion:force?2:1}};}};
+ assert.equal((await context.currentStaffClaims(user)).accessVersion,2);assert.deepEqual(forced,[undefined,true]);
+ user.getIdTokenResult=async()=>({claims:{role:'admin',accessVersion:1}});await assert.rejects(context.currentStaffClaims(user),/pending/);
+});
 
 function dom() {
     const nodes = new Map();
     function node(tag = 'div') {
         const classes = new Set();
         return {
-            tag, parentElement: {}, events: {}, value: '', textContent: '', get innerHTML() { return this.html || ''; }, set innerHTML(value) { this.html = value; this.children = []; }, style: {}, dataset: {}, children: [],
+            tag, events: {}, value: '', textContent: '', get innerHTML() { return this.html || ''; }, set innerHTML(value) { this.html = value; this.children = []; }, style: {}, dataset: {}, children: [],
             classList: { add: value => classes.add(value), remove: value => classes.delete(value), contains: value => classes.has(value), toggle: (value, force) => force ? classes.add(value) : classes.delete(value) },
             append(...children) { for (const child of children) this.appendChild(child); },
             appendChild(child) { child.parent = this; this.children.push(child); if (child.id) nodes.set(child.id, child); },
@@ -60,7 +78,7 @@ function dom() {
     return { document, get, nodes };
 }
 
-test('claims determine staff context; Firestore mismatch, missing claim and missing team fail closed', async () => {
+test('online authority claims determine staff context when the Firestore profile is stale', async () => {
     for (const [role, teamId] of [['admin', undefined], ['team_leader', 'heliumtg']]) {
         let calls = 0;
         const user = identity(role, teamId);
@@ -72,13 +90,13 @@ test('claims determine staff context; Firestore mismatch, missing claim and miss
         assert.equal(calls, 1);
     }
     await assert.rejects(helpers.getStaffContext(identity('user'), { role: 'user' }), error => error.code === 'staff/forbidden');
-    await assert.rejects(helpers.getStaffContext(identity(undefined), { role: 'team_leader', teamId: 'heliumtg' }), error => error.code === 'staff/stale-token');
-    await assert.rejects(helpers.getStaffContext(identity('team_leader', 'other-team'), { role: 'team_leader', teamId: 'heliumtg' }), error => error.code === 'staff/stale-token');
+    await assert.rejects(helpers.getStaffContext(identity(undefined), { role: 'team_leader', teamId: 'heliumtg' }), error => error.code === 'staff/forbidden');
+    assert.equal((await helpers.getStaffContext(identity('team_leader', 'other-team'), { role: 'team_leader', teamId: 'heliumtg' })).teamId, 'other-team');
     await assert.rejects(helpers.getStaffContext(identity('team_leader'), { role: 'team_leader' }), /teamId/);
-    await assert.rejects(helpers.getStaffContext(identity('admin'), { role: 'user' }), error => error.code === 'staff/stale-token');
+    assert.equal((await helpers.getStaffContext(identity('admin'), { role: 'user' })).role, 'admin');
 });
 
-test('navigation shows one staff link only for claim-consistent admins/leaders, including logout/account changes', async () => {
+test('navigation shows one staff link only for authority-approved admins/leaders, including logout/account changes', async () => {
     for (const [role, teamId] of [['admin', null], ['team_leader', 'heliumtg'], ['user', null], ['stale', null]]) {
         const d = dom();
         const user = identity(role === 'stale' ? undefined : role, teamId);
@@ -94,17 +112,19 @@ test('navigation shows one staff link only for claim-consistent admins/leaders, 
             await context.updateStaffNavigation(user, profile);
             assert.equal(d.get('.navigation').children.length, 1);
         }
-        if (role === 'stale') assert.match(d.nodes.get('staff-access-status').textContent, /token/);
+        if (role === 'stale') assert.equal(d.nodes.has('staff-access-status'), false);
         context.clearStaffNavigation();
         assert.equal(d.nodes.has('staff-nav-link'), false);
     }
     const d = dom();
-    let complete;
-    const oldUser = { uid: 'old', getIdTokenResult: () => new Promise(resolve => { complete = resolve; }) };
+    let complete, begin;
+    const tokenStarted = new Promise(resolve => { begin = resolve; });
+    const oldUser = { uid: 'old', getIdTokenResult: () => new Promise(resolve => { complete = resolve; begin(); }) };
     const context = { ...d, auth: { currentUser: oldUser }, getStaffContext: helpers.getStaffContext };
     vm.createContext(context);
     vm.runInContext(strip(await read('assets/js/staff-navigation.js')), context);
     const pending = context.updateStaffNavigation(oldUser, { role: 'admin' });
+    await tokenStarted;
     context.auth.currentUser = identity('user');
     context.clearStaffNavigation();
     complete({ claims: { role: 'admin' } });
@@ -137,7 +157,7 @@ test('guard accepts both staff roles and denies users/guests/stale tokens before
             assert.equal(errors.length, 1);
             if (kind === 'guest') assert.equal(context.location.href, '/login/');
             if (kind === 'user') assert.equal(context.location.href, '/');
-            if (kind === 'stale') assert.equal(errors[0].code, 'staff/stale-token');
+            if (kind === 'stale') assert.equal(errors[0].code, 'staff/forbidden');
             if (kind === 'missing-team') assert.match(errors[0].message, /teamId/);
         }
     }
@@ -153,8 +173,6 @@ async function editor(file, staff, search, fixtureData = fixtures, missingContro
     d.document.getElementById = id => missingControls.includes(id) ? null : getElement(id);
     let guarded = false;
     const context = { ...d, URLSearchParams, location: { search },
-        defaultTeamView, inTeamView,
-        renderTeamView: (select, actor, teams, selected) => renderTeamView(select, actor, teams, selected, d.document),
         paginateMangas, renderPagination: (container, model, callback) => renderPagination(container, model, callback, d.document),
         requireStaff: async () => { guarded = true; return staff; },
         bindUploadProgress: root => { progressBindings++; return bindUploadProgress(root); },
@@ -252,7 +270,7 @@ test('public auth module wires claim-consistent navigation for admins, leaders a
     let callback;
     let profile;
     const context = {
-        ...d, auth: { currentUser: null }, db: {}, getStaffContext: helpers.getStaffContext,
+        ...d, auth: { currentUser: null }, getStaffContext: helpers.getStaffContext, escapeHTML: x => x, imageURL: x => x,
         onAuthStateChanged(auth, cb) { callback = cb; },
         getUserSnapshot: async () => ({ exists: () => true, data: () => profile }),
         doc() {}, console
@@ -293,15 +311,15 @@ test('manga manager pagination keeps search and leader scope, then resets on sea
     assert.equal(d.get('mangaGrid').children.length,MANGA_PAGE_SIZE);assert.match(d.get('manga-pagination-summary').textContent,new RegExp(`Showing 1–${MANGA_PAGE_SIZE} of 23`));
     const all=await editor('admin/manga.js',admin,'',data);
     assert.equal(all.get('mangaGrid').children.length,MANGA_PAGE_SIZE);
-    assert.match(all.get('manga-pagination-summary').textContent,new RegExp(`Showing 1–${MANGA_PAGE_SIZE} of 23`));
+    assert.match(all.get('manga-pagination-summary').textContent,new RegExp(`Showing 1–${MANGA_PAGE_SIZE} of 33`));
     all.get('manga-pagination').children.at(-1).events.click();
-    assert.equal(all.get('mangaGrid').children.length,23 - MANGA_PAGE_SIZE);
-    assert.match(all.get('manga-pagination-summary').textContent,new RegExp(`Showing ${MANGA_PAGE_SIZE + 1}–23 of 23`));
+    assert.equal(all.get('mangaGrid').children.length,MANGA_PAGE_SIZE);
+    assert.match(all.get('manga-pagination-summary').textContent,new RegExp(`Showing ${MANGA_PAGE_SIZE + 1}–${MANGA_PAGE_SIZE * 2} of 33`));
+    all.get('manga-pagination').children.at(-1).events.click();
+    assert.equal(all.get('mangaGrid').children.length,33 - (MANGA_PAGE_SIZE * 2));
+    assert.match(all.get('manga-pagination-summary').textContent,new RegExp(`Showing ${MANGA_PAGE_SIZE * 2 + 1}–33 of 33`));
     assert.equal(all.get('manga-pagination').children[0].disabled,false);
     assert.equal(all.get('manga-pagination').children.at(-1).disabled,true);
-    all.get('teamView').value='other-team';all.get('teamView').onchange();
-    assert.equal(all.get('mangaGrid').children.length,10);
-    assert.match(all.get('manga-pagination-summary').textContent,/Showing 1–10 of 10/);
 });
 
 

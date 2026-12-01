@@ -6,11 +6,21 @@ export function migrationCallable({baseURL,name,getIdToken,getAppCheckToken,isCu
  return async data=>{
   const headers={'Content-Type':'application/json'},identity=await getIdToken(),id=identity&&typeof identity==='object'?identity.token:identity,app=await getAppCheckToken();
   if(id)headers.Authorization='Bearer '+id;if(app)headers['X-Firebase-AppCheck']=app;
-  if(!isCurrentIdentity()||identity?.isCurrent&&!identity.isCurrent()){const error=Error('Account changed before request');error.code='functions/cancelled';throw error;}
-  const response=await fetchImpl(new URL(name,base.href.replace(/\/?$/,'/')),{method:'POST',headers,body:JSON.stringify({data}),signal:AbortSignal.timeout(timeout)});
-  const body=await response.json();
-  if(!response.ok||body.error){const error=Error(body.error?.message||'Callable failed');error.code='functions/'+(body.error?.status||'unavailable').toLowerCase().replaceAll('_','-');throw error;}
-  if(!Object.hasOwn(body,'result'))throw Error('Malformed callable response');
+  const checkIdentity=()=>{
+   if(!isCurrentIdentity()||identity?.isCurrent&&!identity.isCurrent())throw Object.assign(Error('Account changed during request'),{code:'functions/cancelled'});
+  };
+  checkIdentity();
+  let response;
+  try{
+   response=await fetchImpl(new URL(name,base.href.replace(/\/?$/,'/')),{method:'POST',headers,body:JSON.stringify({data}),signal:AbortSignal.timeout(timeout),redirect:'error',cache:'no-store',credentials:'omit'});
+  }catch(error){
+   if(error.name==='TimeoutError')throw Object.assign(Error('Callable request timed out'),{code:'functions/deadline-exceeded'});
+   throw error;
+  }
+  const body=await response.json().catch(()=>null);
+  checkIdentity();
+  if(!response.ok||body?.error){const error=Error(body?.error?.message||'Callable failed');error.code='functions/'+(body?.error?.status||'unavailable').toLowerCase().replaceAll('_','-');throw error;}
+  if(!body||!Object.hasOwn(body,'result'))throw Error('Malformed callable response');
   return body.result;
  };
 }

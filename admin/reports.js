@@ -90,7 +90,7 @@ export function createReportsPage({staff, dom = document, history = getMonthlyVi
             if (reset) populateMonths(result);
             for (const report of result.reports) render(report);
             cursor = result.nextCursor; more.hidden = !cursor;
-            status.textContent = rows.children.length ? 'UTC reports · Firestore snapshots are authoritative; Sheets are exports.' : 'No monthly reports yet.';
+            status.textContent = rows.children.length ? 'UTC reports · D1 snapshots are authoritative; Sheets are exports.' : 'No monthly reports yet.';
         } catch {if (version === generation) status.textContent = 'Cannot load reports. Check admin claims and try Refresh.';}
         finally {if (version === generation) {busy = false; more.disabled = false;}}
     }

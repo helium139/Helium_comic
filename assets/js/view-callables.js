@@ -1,22 +1,45 @@
-import { app } from './firebase.js';
-import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-functions.js';
-import { VIEW_FUNCTIONS_REGION } from './view-config.js';
+﻿import { auth } from './firebase-session.js';
 import { MIGRATION_ROUTING } from './migration-routing.js';
 import { migrationCallable } from './migration-callable-transport.mjs';
-import { validateMigrationRouting } from './migration-routing-policy.mjs';
 
-const functions = getFunctions(app, VIEW_FUNCTIONS_REGION);
 export function viewCallable(name, options) {
-    validateMigrationRouting(MIGRATION_ROUTING);
-    const group=['startChapterViewSession','recordChapterView','getChapterViewAnalytics'].includes(name)?'views':
-        ['setUserAccess','getCurrentAccess'].includes(name)?'authority':
-            ['getMonthlyViewDashboard','getMonthlyViewReports','generateMonthlyViewReport','retryMonthlyViewReport'].includes(name)?'reports':null;
-    if(group&&MIGRATION_ROUTING[group]==='cloudflare') {
-        const call=migrationCallable({baseURL:MIGRATION_ROUTING.workerURL,name,timeout:options?.timeout,
-            getIdToken:async()=>{const {getAuth}=await import('https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js');const auth=getAuth(app);await auth.authStateReady();const user=auth.currentUser;return {token:await user?.getIdToken()||null,isCurrent:()=>auth.currentUser===user};},
-            getAppCheckToken:async()=>null});
-        return call;
+    const nativePath = {startChapterViewSession: 'start', recordChapterView: 'record'}[name];
+    if (nativePath && globalThis.HELIUM_NATIVE_VIEW_STAGING === true &&
+        location.hostname === 'helium-app-integration-staging.mylengoctra06.workers.dev') {
+        return async data => {
+            await auth.authStateReady();
+            const user = auth.currentUser;
+            const token = await user?.getIdToken();
+            if (auth.currentUser !== user) throw new Error('Reader session changed');
+            const response = await fetch('/api/views/' + nativePath, {
+                method: 'POST', credentials: 'same-origin', redirect: 'error', cache: 'no-store',
+                headers: {'Content-Type': 'application/json', ...(token ? {Authorization: 'Bearer ' + token} : {})},
+                body: JSON.stringify(data),
+            });
+            const result = await response.json();
+            if (!response.ok) {
+                const error = new Error('Native view request failed');
+                error.code = 'functions/' + (result.error === 'disabled' ? 'unavailable' : result.error);
+                throw error;
+            }
+            if (auth.currentUser !== user) throw new Error('Reader session changed');
+            return result;
+        };
     }
-    const call = httpsCallable(functions, name, options);
-    return async data => (await call(data)).data;
+    return migrationCallable({
+        baseURL: globalThis.HELIUM_VIEW_API_URL ||
+            (['heliumtg.com', 'www.heliumtg.com'].includes(location.hostname)
+                ? MIGRATION_ROUTING.workerURL : location.origin),
+        name,
+        timeout: options?.timeout,
+        getIdToken: async () => {
+            await auth.authStateReady();
+            const user = auth.currentUser;
+            return {
+                token: await user?.getIdToken() || null,
+                isCurrent: () => auth.currentUser === user,
+            };
+        },
+        getAppCheckToken: async () => null,
+    });
 }

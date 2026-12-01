@@ -1,6 +1,4 @@
-import { createDefaultProfile } from "./user-profile.js";
-import { auth } from "./firebase-session.js";
-import { db } from "./firebase.js";
+import { auth, getUserSnapshot } from "./firebase-session.js";
 
 import {
 GoogleAuthProvider,
@@ -8,12 +6,7 @@ GoogleAuthProvider,
 }
 from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 
-import {
-    doc,
-    getDoc,
-    setDoc
-}
-from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
 
 
 
@@ -50,34 +43,7 @@ loginBtn.addEventListener(
                 result.user;
 
 
-            const userRef =
-                doc(
-                    db,
-                    "users",
-                    user.uid
-                );
-
-
-            const userSnap =
-                await getDoc(userRef);
-
-
-            // Nếu là user mới
-            if(!userSnap.exists()) {
-
-                await setDoc(
-                    userRef,
-                    createDefaultProfile(user),
-                    {
-                        merge: true
-                    }
-                );
-
-                console.log(
-                    "Đã tạo tài khoản mới"
-                );
-
-            }
+            await getUserSnapshot(user.uid);
 
             alert(
                 "Đăng nhập thành công!"

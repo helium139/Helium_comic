@@ -1,7 +1,6 @@
 import { auth, onAuthStateChanged } from './firebase-session.js';
 import { viewCallable } from './view-callables.js';
 import { createActiveViewSession } from './active-view-session.mjs';
-import * as viewConfig from './view-config.js';
 
 let current;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -14,7 +13,6 @@ function readerId() {
     } catch { return crypto.randomUUID(); } // Blocked storage loses cross-page guest continuity.
 }
 export function startChapterViews(options) {
-    if (viewConfig.VIEW_TRACKING_ENABLED !== true) return;
     try { initializeChapterViews(options); } catch { /* Analytics must never prevent reading. */ }
 }
 function initializeChapterViews({ mangaId, chapterId, manga, chapter, firstImage }) {

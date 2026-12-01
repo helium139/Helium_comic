@@ -172,3 +172,27 @@ export async function renameImages(data){
     );
 
 }
+
+export async function newTeam(data){
+
+    return post(
+
+        "/new-team",
+
+        data
+
+    );
+
+}
+
+export async function editTeam(data){
+
+    return post(
+
+        "/edit-team",
+
+        data
+
+    );
+
+}

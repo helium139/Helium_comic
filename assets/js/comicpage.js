@@ -1,20 +1,8 @@
 import { getTeamDisplayName } from "./teams.js";
 import { auth, onAuthStateChanged, getUserSnapshot } from "./firebase-session.js";
 import { chapterUrl, getRouteParams } from "./routes.js";
-import { db } from "./firebase.js";
-
-
-import {
-    doc,
-    getDoc,
-    runTransaction,
-    updateDoc,
-    increment,
-    arrayUnion,
-    arrayRemove
-}
-from
-"https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+import { readerRequest } from "./reader-api.js";
+import { getMangaStats } from "./popularity.js";
 
 
 import { getReadingProgress, isChapterRead, showProgressError } from "./reading-progress.js";
@@ -67,6 +55,9 @@ onAuthStateChanged(
             await setupLikeButton(profile);
             await setupFollowButton(profile);
 
+        } else {
+            setupLikeButton();
+            setupFollowButton();
         }
 
     }
@@ -81,20 +72,8 @@ const mangaId =
 
 async function loadStats() {
 
-    const statRef =
-        doc(
-            db,
-            "mangaStats",
-            mangaId
-        );
-
-    const statSnap =
-        await getDoc(statRef);
-
-    if(!statSnap.exists()) return;
-
-    const stats =
-        statSnap.data();
+    const stats = await getMangaStats(mangaId);
+    if (!stats) return;
 
     document.getElementById(
         "view-count"
@@ -153,82 +132,21 @@ function updateLikeButton(){
 
 }
 
-// View counting no longer creates stats. Initialize only social fields on user intent.
-async function ensureSocialStats(reference) {
-    await runTransaction(db, async transaction => {
-        const snapshot = await transaction.get(reference);
-        if (!snapshot.exists()) transaction.set(reference, { likes: 0, follows: 0 });
-    });
-}
-
 async function toggleLike(){
-
-    if(likeBusy) return;
-
-    likeBusy = true;
-
-    const likeBtn =
-        document.getElementById("likeBtn");
-
-    likeBtn.disabled = true;
-
-    try{
-
-        const userRef =
-            doc(db,"users",currentUser.uid);
-
-        const statRef =
-            doc(db,"mangaStats",mangaId);
-
-        await ensureSocialStats(statRef);
-        if(liked){
-
-            await Promise.all([
-
-                updateDoc(statRef,{
-                    likes:increment(-1)
-                }),
-
-                updateDoc(userRef,{
-                    likes:arrayRemove(mangaId)
-                })
-
-            ]);
-
-            liked = false;
-
-        }else{
-
-            await Promise.all([
-
-                updateDoc(statRef,{
-                    likes:increment(1)
-                }),
-
-                updateDoc(userRef,{
-                    likes:arrayUnion(mangaId)
-                })
-
-            ]);
-
-            liked = true;
-
-        }
-
+    if (likeBusy || !currentUser) return;
+    const user = currentUser;
+    const button = document.getElementById("likeBtn");
+    likeBusy = button.disabled = true;
+    try {
+        const next = !liked;
+        await readerRequest(user.uid, "/api/me/preferences/like/" + encodeURIComponent(mangaId), next ? "PUT" : "DELETE");
+        if (currentUser !== user) return;
+        liked = next;
         updateLikeButton();
-
-        loadStats();
-
+        await loadStats();
+    } finally {
+        likeBusy = button.disabled = false;
     }
-
-    finally{
-
-        likeBusy = false;
-
-        likeBtn.disabled = false;
-
-    }
-
 }
 
 async function setupFollowButton(snap){
@@ -273,73 +191,20 @@ function updateFollowButton(){
 }
 
 async function toggleFollow(){
-
-    if(followBusy) return;
-
-    followBusy = true;
-
-    const btn =
-        document.getElementById("followBtn");
-
-    btn.disabled = true;
-
-    try{
-
-        const userRef =
-            doc(db,"users",currentUser.uid);
-
-        const statRef =
-            doc(db,"mangaStats",mangaId);
-
-        await ensureSocialStats(statRef);
-        if(followed){
-
-            await Promise.all([
-
-                updateDoc(statRef,{
-                    follows:increment(-1)
-                }),
-
-                updateDoc(userRef,{
-                    follows:arrayRemove(mangaId)
-                })
-
-            ]);
-
-            followed = false;
-
-        }else{
-
-            await Promise.all([
-
-                updateDoc(statRef,{
-                    follows:increment(1)
-                }),
-
-                updateDoc(userRef,{
-                    follows:arrayUnion(mangaId)
-                })
-
-            ]);
-
-            followed = true;
-
-        }
-
+    if (followBusy || !currentUser) return;
+    const user = currentUser;
+    const button = document.getElementById("followBtn");
+    followBusy = button.disabled = true;
+    try {
+        const next = !followed;
+        await readerRequest(user.uid, "/api/me/preferences/follow/" + encodeURIComponent(mangaId), next ? "PUT" : "DELETE");
+        if (currentUser !== user) return;
+        followed = next;
         updateFollowButton();
-
-        loadStats();
-
+        await loadStats();
+    } finally {
+        followBusy = button.disabled = false;
     }
-
-    finally{
-
-        followBusy = false;
-
-        btn.disabled = false;
-
-    }
-
 }
 
     fetch("/assets/data/data.json")
