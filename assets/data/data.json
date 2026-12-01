@@ -18634,5 +18634,24 @@
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/nguoi-tinh-ien-loan/cover-a5077b5c-91cf-4e0e-971f-238b89de24d6.webp"
+    },
+    "tet": {
+        "title": "tét",
+        "original_title": "tét",
+        "author": "tét",
+        "status": "Ongoing",
+        "description": "tét\n\ntét",
+        "tags": [
+            "Tét",
+            "Gs",
+            "Sf"
+        ],
+        "isRawCaughtUp": true,
+        "teamId": "heliumtg",
+        "team": "HeliumTG",
+        "adminPick": false,
+        "pickOrder": 999,
+        "chapters": [],
+        "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/tet/cover-a4e19d0a-7c28-4aea-aabb-cac1540494b8.webp"
     }
 }
