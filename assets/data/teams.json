@@ -34,5 +34,13 @@
         "active": true,
         "avatar": "/assets/images/helium_logo.webp",
         "description": ","
+    },
+    {
+        "id": "chapter-1",
+        "slug": "chapter-1",
+        "name": "Chapter 1",
+        "active": true,
+        "avatar": "/assets/images/helium_logo.webp",
+        "description": "."
     }
 ]
