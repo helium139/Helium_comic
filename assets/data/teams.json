@@ -26,5 +26,13 @@
         "active": true,
         "avatar": "/assets/images/helium_logo.webp",
         "description": "."
+    },
+    {
+        "id": "te-t-thu",
+        "slug": "te-t-thu",
+        "name": "tét thử",
+        "active": true,
+        "avatar": "/assets/images/helium_logo.webp",
+        "description": ","
     }
 ]
