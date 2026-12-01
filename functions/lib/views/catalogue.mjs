@@ -7,7 +7,7 @@ export async function publishedCatalogue() {
   if (cached && Date.now() - cached.at < 30_000) return cached.value;
   if (!pending) {
     pending = (async () => {
-      const options = {signal: AbortSignal.timeout(10000), redirect: "manual", headers: {"Cache-Control": "no-cache"}};
+      const options = {signal: AbortSignal.timeout(10000), redirect: "error", headers: {"Cache-Control": "no-cache"}};
       const [dataResponse, teamResponse] = await Promise.all([
         fetch(`${ORIGIN}/assets/data/data.json`, options), fetch(`${ORIGIN}/assets/data/teams.json`, options),
       ]);
