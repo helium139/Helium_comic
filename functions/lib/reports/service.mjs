@@ -31,6 +31,7 @@ export function createReportService({db, catalogue, exporter, folderId, timestam
       });
       const teamDocs = trustedRows(await tx.get(query("team")));
       const mangaDocs = trustedRows(await tx.get(query("manga")));
+      if (!site) fail("failed-precondition", "Không có dữ liệu theo dõi đã xác minh cho kỳ này");
       const data = buildSnapshot(month, source, site, teamDocs, mangaDocs);
       if (Buffer.byteLength(JSON.stringify(data)) > 4_000_000) fail("resource-exhausted", "Monthly snapshot requires partitioning");
       const {mangas, ...summary} = data;
@@ -57,10 +58,14 @@ export function createReportService({db, catalogue, exporter, folderId, timestam
     const claimed = await db.runTransaction(async (tx) => {
       const current = (await tx.get(ref(month))).data();
       if (current?.status === "generated") return {month, status: "generated", alreadyGenerated: true, spreadsheetUrl: current.spreadsheetUrl};
+      const config = (await tx.get(db.doc("viewSystem/config"))).data();
+      if (config?.writerAuthority !== undefined && config.writerAuthority !== "google") {
+        fail("failed-precondition", "Google report writer is fenced");
+      }
+      const bounds = eligibility(config);
+      if (!bounds.firstEligibleMonth || month < bounds.firstEligibleMonth) fail("failed-precondition", "Không có dữ liệu theo dõi");
       if (actor.trigger === "admin_manual_generate") {
         if (current) return {month, status: current.status, retryRequired: true};
-        const bounds = eligibility((await tx.get(db.doc("viewSystem/config"))).data());
-        if (!bounds.firstEligibleMonth || month < bounds.firstEligibleMonth) fail("failed-precondition", "Month predates trusted accounting availability");
       }
       if (current?.status === "generating" && current.leaseUntil.toMillis() > clock()) fail("aborted", "Report generation is already running");
       tx.set(ref(month), {month, timezone: "UTC", schemaVersion: 1, ...(!current ? {generatedAt: null, closedAt: null, snapshotHash: null,
