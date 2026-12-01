@@ -2,7 +2,7 @@ import { setPick } from "../../assets/js/admin-picks-order.mjs";
 import { verifyFirebaseToken } from "./firebase-auth.js";
 import { imageFormat } from "./image-format.js";
 import {
-    promoteChapterPages, cleanupChapterSources, cleanupEditedChapterSources, stagingName
+    promoteChapterPages, cleanupChapterSources, cleanupEditedChapterSources, stagingName, catalogueKeys
 } from "./chapter-promotion.js";
 import {
     HttpError, fail, safeSlug, chapterNumber, pageCount, validateRegistry,
@@ -615,14 +615,21 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
                     return { success: true, chapter: existing };
                 }
                 if (typeof body.title !== "string" || !body.title.trim()) fail(400, "Invalid chapter title");
+                const root = `${slug}/chap${id}`;
+                const revision = `${Date.now()}-${crypto.getRandomValues(new Uint32Array(1))[0]}`;
+                const destinationFolder = `${root}/_revision-${revision}`;
+                if (await env.BUCKET.head(`${destinationFolder}/1.webp`)) fail(409, "Chapter revision collision; retry the publish");
                 const chapter = {
                     id, title: body.title, createAt: new Date().toISOString(),
-                    folder: `${publicBase(env)}/${slug}/chap${id}`, pages: pageCount(body.imageCount)
+                    folder: `${publicBase(env)}/${destinationFolder}`, pages: pageCount(body.imageCount)
                 };
                 chapter.images = chapterImages(body.images, chapter.pages);
-                for (const name of chapter.images) if (!await env.BUCKET.head(`${slug}/chap${id}/${name}`)) fail(400, "Chapter image not uploaded");
-                chapterCleanup = { folder: `${slug}/chap${id}`, names: [...chapter.images] };
-                chapter.images = await promoteChapterPages(env.BUCKET, chapterCleanup.folder, chapter.images);
+                for (const name of chapter.images) if (!await env.BUCKET.head(`${root}/${name}`)) fail(400, "Chapter image not uploaded");
+                chapterCleanup = { folder: root, names: [...chapter.images], revision: true };
+                const sourceFolders = chapter.images.map(() => root);
+                chapter.images = await promoteChapterPages(env.BUCKET, root, chapter.images, {
+                    sourceFolders, destinationFolder
+                });
                 manga.chapters.push(chapter);
                 manga.chapters.sort((a, b) => a.id - b.id);
                 response.chapter = chapter;
@@ -644,7 +651,17 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
                 const committed = await getFile(env, "data.json");
                 const saved = committed.data[slug]?.chapters?.find(chapter => chapter.folder === response.chapter.folder);
                 if (JSON.stringify(saved?.images) !== JSON.stringify(response.chapter.images)) throw new Error("Catalogue verification failed");
-                await cleanupChapterSources(env.BUCKET, chapterCleanup.folder, chapterCleanup.names, committed.data, publicBase(env));
+                if(chapterCleanup.revision){
+                    const used=catalogueKeys(committed.data,publicBase(env));
+                    for(const name of chapterCleanup.names){
+                        const key=`${chapterCleanup.folder}/${name}`;
+                        if(!used.has(key)&&!used.has(name)&&stagingName.test(name)){
+                            await env.BUCKET.delete(key);
+                        }
+                    }
+                }else{
+                    await cleanupChapterSources(env.BUCKET, chapterCleanup.folder, chapterCleanup.names, committed.data, publicBase(env));
+                }
             } catch { log({ service: "r2", operation: "chapter-staging-cleanup", outcome: "retry-required" }); }
         }
         return response;

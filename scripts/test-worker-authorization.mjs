@@ -1,4 +1,4 @@
-import test from 'node:test';
+﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -564,7 +564,7 @@ test('all chapter routes inherit ownership; chapter zero and pre-record uploads 
     assert.equal(uploaded.status, 200);
     const page = await uploaded.json();
     assert.equal((await h.call('/new-chapter', { manga: 'own', chapterNumber: 1, title: 'Ch 1', imageCount: 1, images: [page.key.split('/').pop()], teamId: 'other-team' }, leader)).status, 200);
-    assert.equal(h.catalogue().own.chapters[1].folder, 'https://images.test/own/chap1');
+    assert.match(h.catalogue().own.chapters[1].folder,/^https:\/\/images\.test\/own\/chap1\/_revision-\d+-\d+$/);
     assert.equal('teamId' in h.catalogue().own.chapters[1], false);
     await h.BUCKET.put('own/chap0/1.jpg', Uint8Array.from([255,216,255]), { httpMetadata: { contentType: 'image/jpeg' } });
     assert.equal((await h.call('/edit-chapter', {
