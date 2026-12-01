@@ -15,3 +15,16 @@ export function resolveStaffContext(uid, profile, claims) {
     }
     return Object.freeze({ uid, role, teamId: typeof claims.teamId === "string" ? claims.teamId : null });
 }
+
+export function createDefaultProfile(user) {
+    return {
+        name: user.displayName || "Reader",
+        email: user.email || "",
+        avatar: user.photoURL || "/assets/images/helium_logo.webp",
+        createdAt: serverTimestamp(),
+        role: "user",
+        likes: [],
+        follows: [],
+        history: []
+    };
+}
