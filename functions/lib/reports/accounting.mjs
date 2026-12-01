@@ -16,7 +16,7 @@ export function validCount(value) {
   if (!Number.isSafeInteger(value) || value < 0) fail("failed-precondition", "Invalid accounting aggregate");
   return value;
 }
-export function buildSnapshot(month, catalogue, site, teamDocs, mangaDocs) {
+export function buildSnapshot(month, catalogue, site, teamDocs, mangaDocs, coverage) {
   const registry = new Map();
   for (const team of catalogue.teams) {
     if (!validId(team.id) || registry.has(team.id)) fail("failed-precondition", "Invalid team registry");
@@ -43,7 +43,8 @@ export function buildSnapshot(month, catalogue, site, teamDocs, mangaDocs) {
   mangas.sort((a, b) => a.teamName.localeCompare(b.teamName, "en") || a.teamId.localeCompare(b.teamId, "en") || a.mangaTitle.localeCompare(b.mangaTitle, "en") || a.mangaId.localeCompare(b.mangaId, "en"));
   if (teams.length > 500 || mangas.length > 10000) fail("resource-exhausted", "Monthly report size requires partitioning");
   const snapshot = {schemaVersion: 1, snapshotVersion: 1, month, timezone: "UTC", totalValidViews, teams, mangas,
-    catalogueRevision: catalogue.revision, adjustmentPolicy: "Future corrections require separate audited adjustments"};
+    catalogueRevision: catalogue.revision, adjustmentPolicy: "Future corrections require separate audited adjustments",
+    ...(coverage?{coverageStatus:coverage.status,coverageGaps:Array.isArray(coverage.gaps)?coverage.gaps:[],evidenceReference:coverage.evidenceReference}:{})};
   const snapshotHash = createHash("sha256").update(JSON.stringify(snapshot)).digest("hex");
   return {...snapshot, snapshotHash};
 }
