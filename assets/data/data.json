@@ -17368,6 +17368,45 @@
                     "5.jpg",
                     "6.jpg"
                 ]
+            },
+            {
+                "id": 4,
+                "title": "Chap 4 - Đây Là Mơ Mà?",
+                "createAt": "2026-12-01T16:18:40.779Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/oan-gia-ngo-hep/chap4",
+                "pages": 30,
+                "images": [
+                    "1.jpg",
+                    "2.webp",
+                    "3.webp",
+                    "4.webp",
+                    "5.webp",
+                    "6.webp",
+                    "7.webp",
+                    "8.webp",
+                    "9.webp",
+                    "10.webp",
+                    "11.webp",
+                    "12.jpg",
+                    "13.jpg",
+                    "14.webp",
+                    "15.webp",
+                    "16.jpg",
+                    "17.webp",
+                    "18.webp",
+                    "19.jpg",
+                    "20.jpg",
+                    "21.webp",
+                    "22.webp",
+                    "23.jpg",
+                    "24.jpg",
+                    "25.webp",
+                    "26.webp",
+                    "27.webp",
+                    "28.jpg",
+                    "29.jpg",
+                    "30.webp"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/oan-gia-ngo-hep/cover-647cc33d-ef67-4083-9c91-17710a185fec.webp"
