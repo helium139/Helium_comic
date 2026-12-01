@@ -6,7 +6,8 @@ import {
 } from "./chapter-promotion.js";
 import {
     HttpError, fail, safeSlug, chapterNumber, pageCount, validateRegistry,
-    activeTeam, authorizeManga, imageName, uploadFolder, metadata, editorial
+    activeTeam, authorizeManga, imageName, uploadFolder, metadata, editorial,
+    newTeamEntry, editTeamEntry
 } from "./cms-authorization.js";
 
 function rawFlag(body) {
@@ -17,7 +18,8 @@ function rawFlag(body) {
 
 const MUTATIONS = new Set([
     "/new-manga", "/edit-manga", "/delete-manga", "/new-chapter",
-    "/edit-chapter", "/delete-chapter", "/upload", "/rename-images"
+    "/edit-chapter", "/delete-chapter", "/upload", "/rename-images",
+    "/new-team", "/edit-team"
 ]);
 const PUBLIC = new Set(["/mangas", "/status"]);
 const ORIGINS = new Set([
@@ -75,6 +77,7 @@ function chapterImages(images, count) {
 
 // Dependency injection is code-level only; request/env data cannot replace verification.
 export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (...args) => fetch(...args),
+    resolveActor,
     log = (details) => console.error("CMS operation failed", details),
     githubTimeoutMs = DEFAULT_GITHUB_TIMEOUT_MS, r2TimeoutMs = DEFAULT_R2_TIMEOUT_MS } = {}) {
 
@@ -178,15 +181,17 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
         return manga;
     }
 
-    async function saveData(env, data, sha, message) {
+    async function saveJson(env, filename, data, sha, message) {
         const bytes = new TextEncoder().encode(JSON.stringify(data, null, 4));
         let binary = "";
         for (const byte of bytes) binary += String.fromCharCode(byte);
-        await githubRequest(env, repoPath(env, "data.json"), "PUT", {
+        await githubRequest(env, repoPath(env, filename), "PUT", {
             message, content: btoa(binary), sha, branch: env.GITHUB_BRANCH
         });
-        mangaOwnershipCache = null;
+        if (filename === "data.json") mangaOwnershipCache = null;
     }
+
+    const saveData = (env, data, sha, message) => saveJson(env, "data.json", data, sha, message);
 
     async function readBody(request) {
         let body;
@@ -195,11 +200,37 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
         return body;
     }
 
-    async function authenticate(request) {
+    async function authenticate(request, env) {
         const match = /^Bearer ([^\s]+)$/i.exec(request.headers.get("Authorization") || "");
         if (!match || match[1].length > 16384) fail(401, "Authentication required");
         let actor;
         try { actor = await verifyToken(match[1]); } catch { fail(401, "Invalid authentication token"); }
+        if (env.CURRENT_AUTHORITY_MODE && !['google','d1'].includes(env.CURRENT_AUTHORITY_MODE)) fail(403, 'Unknown authority mode');
+        if (env.CURRENT_AUTHORITY_MODE === 'd1') {
+            try {
+                if (resolveActor) actor = await resolveActor(actor, match[1], env);
+                else if (env.LEDGER) {
+                    const uid = actor.uid;
+                    const response = await env.LEDGER.fetch('https://ledger.internal/getCurrentAccess', {
+                        method: 'POST',
+                        headers: { Authorization: 'Bearer ' + match[1], 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ data: {} }),
+                        signal: AbortSignal.timeout(10000),
+                    });
+                    if (!response.ok) fail(403, 'Current access verification failed');
+                    actor = (await response.json()).result;
+                    if (actor?.uid !== uid) fail(403, 'Current access verification failed');
+                }
+                else {
+                    const { boundAuthority, requireFreeCapacity } = await import('../view-runtime/bindings.mjs');
+                    await requireFreeCapacity(env.DB, ['authority']);
+                    actor = await boundAuthority(env, { catalogue: async () => {
+                        const [data, teams] = await Promise.all([getFile(env, "data.json"), getFile(env, "teams.json")]);
+                        return {data: data.data, teams: validateRegistry(teams.data)};
+                    }, fetchImpl }).resolve(actor, match[1]);
+                }
+            } catch { fail(403, 'Current access verification failed'); }
+        }
         if (!["admin", "team_leader"].includes(actor.role)) fail(403, "Permission denied");
         return actor;
     }
@@ -504,6 +535,19 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
 
     async function mutate(path, request, env, actor, ctx, trace = () => {}) {
         if (path === "/upload") return upload(request, env, actor);
+        if (path === "/new-team" || path === "/edit-team") {
+            if (actor.role !== "admin") fail(403, "Permission denied");
+            const body = await readBody(request);
+            const result = await getFile(env, "teams.json");
+            const teams = validateRegistry(result.data);
+            const updated = path === "/new-team"
+                ? newTeamEntry(body, teams) : editTeamEntry(body, teams);
+            const team = path === "/new-team"
+                ? updated.at(-1) : updated.find(value => value.id === body.id);
+            await saveJson(env, "teams.json", updated, result.sha,
+                path === "/new-team" ? `Create team ${team.id}` : `Edit team ${team.id}`);
+            return { success: true, team };
+        }
         // Read the authoritative GitHub branch, not a browser snapshot/static CDN cache.
         trace('catalogue load started');
         const result = await getFile(env, "data.json");
@@ -577,49 +621,8 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
                 };
                 chapter.images = chapterImages(body.images, chapter.pages);
                 for (const name of chapter.images) if (!await env.BUCKET.head(`${slug}/chap${id}/${name}`)) fail(400, "Chapter image not uploaded");
-                const root = `${slug}/chap${id}`;
-
-chapterCleanup = {
-    folder: root,
-    names: [...chapter.images],
-    destinationFolder: root
-};
-
-try {
-    chapter.images = await promoteChapterPages(
-        env.BUCKET,
-        root,
-        chapterCleanup.names
-    );
-} catch (error) {
-    // Recover only from conflicting immutable numbered pages.
-    if (
-        !(error instanceof HttpError) ||
-        error.status !== 409 ||
-        error.message !== 'Numbered page already exists with different content; published images retained'
-    ) {
-        throw error;
-    }
-
-    // Never overwrite existing objects. Publish to a new revision.
-    const revision = `${Date.now()}-${crypto.getRandomValues(new Uint32Array(1))[0]}`;
-
-    const destinationFolder = `${root}/_revision-${revision}`;
-
-    chapter.images = await promoteChapterPages(
-        env.BUCKET,
-        root,
-        chapterCleanup.names,
-        {
-            destinationFolder,
-            timeoutMs: r2TimeoutMs
-        }
-    );
-
-    chapterCleanup.destinationFolder = destinationFolder;
-}
-
-chapter.folder = `${publicBase(env)}/${chapterCleanup.destinationFolder}`;
+                chapterCleanup = { folder: `${slug}/chap${id}`, names: [...chapter.images] };
+                chapter.images = await promoteChapterPages(env.BUCKET, chapterCleanup.folder, chapter.images);
                 manga.chapters.push(chapter);
                 manga.chapters.sort((a, b) => a.id - b.id);
                 response.chapter = chapter;
@@ -641,14 +644,7 @@ chapter.folder = `${publicBase(env)}/${chapterCleanup.destinationFolder}`;
                 const committed = await getFile(env, "data.json");
                 const saved = committed.data[slug]?.chapters?.find(chapter => chapter.folder === response.chapter.folder);
                 if (JSON.stringify(saved?.images) !== JSON.stringify(response.chapter.images)) throw new Error("Catalogue verification failed");
-                await cleanupChapterSources(
-    env.BUCKET,
-    chapterCleanup.folder,
-    chapterCleanup.names,
-    committed.data,
-    publicBase(env),
-    chapterCleanup.destinationFolder
-);
+                await cleanupChapterSources(env.BUCKET, chapterCleanup.folder, chapterCleanup.names, committed.data, publicBase(env));
             } catch { log({ service: "r2", operation: "chapter-staging-cleanup", outcome: "retry-required" }); }
         }
         return response;
@@ -695,7 +691,7 @@ chapter.folder = `${publicBase(env)}/${chapterCleanup.destinationFolder}`;
                     fail(405, "Method not allowed");
                 }
                 trace('start');
-                const actor = await authenticate(request);
+                const actor = await authenticate(request, env);
                 trace('auth ok');
                 if (origin && !ORIGINS.has(origin)) fail(403, "Origin not allowed");
                 const result = await mutate(path, request, env, actor, ctx, trace);

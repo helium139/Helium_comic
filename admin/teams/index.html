@@ -34,12 +34,12 @@
             <section class="dashboard-manga-section" aria-labelledby="team-create-heading">
                 <h2 id="team-create-heading">Tạo team</h2>
                 <form id="team-create-form" class="team-form">
-                    <label>ID ổn định<input name="id" maxlength="64" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required></label>
-                    <label>Slug<input name="slug" maxlength="64" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required></label>
                     <label>Tên hiển thị<input name="name" maxlength="120" required></label>
                     <label>Ảnh đại diện (URL)<input name="avatar" maxlength="500"></label>
                     <label>Mô tả<textarea name="description" maxlength="500"></textarea></label>
-                    <button class="team-primary" type="submit">Tạo team</button>
+                    <label><input name="active" type="checkbox" checked> Hoạt động</label>
+                    <label>Email Team Leader (không bắt buộc)<input name="leaderEmail" type="email" maxlength="320" autocomplete="email"></label>
+                    <button class="team-primary" type="submit">Tạo team và gán Leader</button>
                 </form>
             </section>
             <section class="dashboard-manga-section" aria-labelledby="team-list-heading">

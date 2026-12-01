@@ -92,6 +92,9 @@ const teamSelect =
 document.getElementById("team");
 
 const teams = await getTeams();
+const teamView =
+document.getElementById("teamView");
+let viewTeam = "all";
 teamSelect.replaceChildren();
 for (const team of teams.filter(team => currentStaff.role === "admin" || team.id === currentStaff.teamId)) {
     const option = document.createElement("option");
@@ -101,6 +104,29 @@ for (const team of teams.filter(team => currentStaff.role === "admin" || team.id
 }
 
 teamSelect.disabled = currentStaff.role === "team_leader";
+if(teamView && currentStaff.role==="admin"){
+    const filter=teamView.closest?.(".team-view-filter");
+    if(filter)filter.hidden=false;
+    teamView.replaceChildren();
+    const all=document.createElement("option");
+    all.value="all";
+    all.textContent="Tất cả team";
+    teamView.appendChild(all);
+    for(const team of teams.filter(team=>team.active!==false)){
+        const option=document.createElement("option");
+        option.value=team.id;
+        option.textContent=team.name;
+        teamView.appendChild(option);
+    }
+    teamView.onchange=()=>{
+        viewTeam=teamView.value;
+        mangaPage=1;
+        renderMangas(searchInput.value);
+    };
+}else if(teamView){
+    const filter=teamView.closest?.(".team-view-filter");
+    if(filter)filter.hidden=true;
+}
 const adminPick = document.getElementById("adminPick");
 const rawCaughtUp = document.getElementById("isRawCaughtUp");
 if (adminPick) adminPick.disabled = currentStaff.role !== "admin";
@@ -176,6 +202,10 @@ function renderMangas(keyword=searchInput.value){
     const filteredMangas = Object.entries(scopeMangas(currentStaff, mangas))
 
     .filter(([slug,manga])=>{
+        if(currentStaff.role==="admin"&&viewTeam!=="all"){
+            return resolveMangaTeam(manga, teams).id===viewTeam &&
+                manga.title.toLowerCase().includes(keyword.toLowerCase());
+        }
 
         return manga.title
 

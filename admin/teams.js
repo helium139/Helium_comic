@@ -8,9 +8,11 @@ import { createTeamsPage } from './team-management.mjs';
 const staff=await requireStaff();
 if(staff.role!=='admin')showStaffAccessError(new Error('Quản lý team chỉ dành cho admin.'));
 else {
-    const listLeaders=viewCallable('listTeamLeaders'),changeAccess=viewCallable('setUserAccess');
+    const listLeaders=viewCallable('listTeamLeaders'),changeAccess=viewCallable('setUserAccess'),
+        resolveLeader=viewCallable('resolveTeamLeaderEmail');
     const page=createTeamsPage({staff,listTeams:getTeams,createTeam:newTeam,saveTeam:editTeam,
-        listLeaders:()=>listLeaders({}),changeAccess:data=>changeAccess(data)});
+        listLeaders:()=>listLeaders({}),changeAccess:data=>changeAccess(data),
+        resolveLeaderEmail:email=>resolveLeader({email})});
     document.getElementById('teams-content').hidden=false;
     document.getElementById('teams-dashboard').setAttribute('aria-busy','false');
     await page.load();

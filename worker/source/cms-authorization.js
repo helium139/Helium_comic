@@ -38,6 +38,48 @@ export function validateRegistry(teams) {
     return teams;
 }
 
+function teamText(value, field, max = 500) {
+    if (typeof value !== "string" || !value.trim() || value.length > max) fail(400, `Invalid team ${field}`);
+    return value.trim();
+}
+
+function teamFields(body, allowed) {
+    if (!body || typeof body !== "object" || Array.isArray(body) ||
+        Object.keys(body).some(key => !allowed.has(key))) fail(400, "Invalid team request");
+}
+
+export function newTeamEntry(body, teams) {
+    teamFields(body, new Set(["id", "slug", "name", "avatar", "description", "active"]));
+    const id = safeSlug(body.id), slug = safeSlug(body.slug);
+    if (id.length > 64 || slug.length > 64) fail(400, "Invalid team identifier");
+    const team = {
+        id, slug, name: teamText(body.name, "name", 120),
+        active: body.active === undefined ? true : body.active === true,
+        ...(body.avatar === undefined ? {} : { avatar: teamText(body.avatar, "avatar") }),
+        ...(body.description === undefined ? {} : { description: teamText(body.description, "description") })
+    };
+    if (teams.some(value => value.id === id || value.slug === slug)) fail(409, "Team ID or slug already exists");
+    return [...validateRegistry(teams), team];
+}
+
+export function editTeamEntry(body, teams) {
+    teamFields(body, new Set(["id", "name", "avatar", "description", "active"]));
+    const id = safeSlug(body.id);
+    const index = teams.findIndex(team => team.id === id);
+    if (index < 0) fail(404, "Team not found");
+    const existing = teams[index];
+    const updated = {
+        ...existing,
+        name: body.name === undefined ? existing.name : teamText(body.name, "name", 120),
+        ...(body.active === undefined ? {} : {active: body.active === true}),
+        ...(body.avatar === undefined ? {} : { avatar: body.avatar === "" ? "" : teamText(body.avatar, "avatar") }),
+        ...(body.description === undefined ? {} : { description: body.description === "" ? "" : teamText(body.description, "description") })
+    };
+    const result = [...teams];
+    result[index] = updated;
+    return validateRegistry(result);
+}
+
 export function activeTeam(teams, teamId) {
     const team = teams.find(team => team.id === teamId && team.active);
     if (!team) fail(403, "Unknown or inactive team");
