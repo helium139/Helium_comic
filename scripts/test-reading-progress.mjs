@@ -37,136 +37,73 @@ test('never-read, latest, new publication, decimals, zero and special IDs follow
     assert.equal(h.isChapterRead(manga, 'missing', { chapterId: 'special' }), false);
 });
 
-test('existing history advances once; older, repeated and out-of-order visits cannot regress it', async () => {
-    let stored = null;
-    let writes = 0;
-    const h = helpers({
-        runTransaction: async (db, callback) => callback({
-            get: async reference => {
-                assert.equal(reference, 'users/u/history/m');
-                return { exists: () => stored !== null, data: () => stored };
-            },
-            set(reference, value, options) {
-                assert.equal(options.merge, true);
-                stored = value;
-                writes++;
-            }
-        })
-    });
-    for (const id of [2, 2, 0, 10.5, 10, 'special', 'extra']) {
-        await h.markChapterRead('u', 'm', manga, id);
-    }
-    assert.equal(writes, 3);
-    assert.equal(stored.chapterId, 'special');
-    assert.equal(stored.mangaId, 'm');
-    assert.equal(stored.updatedAt, 'server-time');
+test('progress writes go to the Worker with opaque chapter IDs and skip unknown chapters', async () => {
+    const calls = [];
+    const h = helpers({readerRequest: async (...args) => { calls.push(args); return {updated:true}; }});
     assert.equal(await h.markChapterRead('u', 'm', manga, 'unknown'), false);
+    assert.equal(await h.markChapterRead('u', 'm', manga, 10.5), true);
+    assert.equal(await h.markChapterRead('u', 'm', manga, 'special'), true);
+    assert.deepEqual(calls, [
+        ['u','/api/me/history/m?chapter=10.5','PATCH'],
+        ['u','/api/me/history/m?chapter=special','PATCH'],
+    ]);
 });
 
-test('transaction retry rechecks newer progress from another tab', async () => {
-    let writes = 0;
-    const h = helpers({ runTransaction: async (db, callback) => {
-        // Simulate SDK discarding the first attempt and retrying after a conflict.
-        await callback({ get: async () => ({ exists: () => false }), set() {} });
-        return callback({
-            get: async () => ({ exists: () => true, data: () => ({ chapterId: 'special' }) }),
-            set() { writes++; }
-        });
-    } });
-    assert.equal(await h.markChapterRead('u', 'm', manga, 10), false);
-    assert.equal(writes, 0);
-});
-
-test('collection reads are shared while pending, fresh on refresh, and isolated by account', async () => {
-    let reads = 0;
-    const h = helpers({ getDocs: async () => {
-        reads++;
-        return { docs: [{ id: 'm', data: () => ({ chapterId: 10 }) }] };
-    } });
+test('history follows pagination, coalesces pending requests and separates accounts', async () => {
+    const calls = [];
+    const h = helpers({readerRequest: async (uid, path) => {
+        calls.push([uid,path]);
+        if (path.endsWith('?cursor=m')) return {items:[{id:'n',chapterId:2}],nextCursor:null};
+        return {items:[{id:'m',chapterId:10}],nextCursor:'m'};
+    }});
     const first = h.getReadingProgressMap('u');
     assert.equal(first, h.getReadingProgressMap('u'));
-    assert.equal((await first).get('m').chapterId, 10);
-    await h.getReadingProgressMap('u');
+    assert.equal((await first).get('n').chapterId, 2);
     await h.getReadingProgressMap('other');
-    assert.equal(reads, 3);
+    assert.deepEqual(calls.map(call => call[0]), ['u','u','other','other']);
 });
 
-test('failed reads evict pending cache; failed transactions propagate without false success', async () => {
+test('failed reads evict pending cache; failed writes propagate without false success', async () => {
     let reads = 0;
-    const h = helpers({
-        getDoc: async () => {
-            reads++;
-            if (reads === 1) throw new Error('permission-denied');
-            return { exists: () => true, data: () => ({ chapterId: 2 }) };
-        },
-        runTransaction: async () => { throw new Error('offline'); }
-    });
-    await assert.rejects(h.getReadingProgress('u', 'm'), /permission-denied/);
-    assert.equal((await h.getReadingProgress('u', 'm')).chapterId, 2);
+    const h = helpers({readerRequest: async (uid,path,method) => {
+        if(method==='PATCH')throw Error('offline');
+        if(++reads===1)throw Error('permission-denied');
+        return {items:[],nextCursor:null};
+    }});
+    await assert.rejects(h.getReadingProgressMap('u'), /permission-denied/);
+    assert.equal((await h.getReadingProgressMap('u')).size, 0);
     await assert.rejects(h.markChapterRead('u', 'm', manga, 10), /offline/);
 });
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
-test('reader waits for age confirmation, image success and auth; duplicate callbacks and guest visits do not write', async () => {
+test('reader waits for image success and auth; duplicate callbacks and guest visits do not write', async () => {
     const readerSource = (await readFile(new URL('../assets/js/comicchap.js', import.meta.url), 'utf8'))
         .replace(/^import[\s\S]*?from\s*"[^"]+";\s*/gm, '');
     let authChanged;
-    let updateImageState;
+    let imageLoaded;
     let writes = 0;
-    let releaseAge;
-    let fetches = 0;
-    const ageReady = new Promise(resolve => { releaseAge = resolve; });
-    const image = { complete: false, naturalWidth: 0 };
+    const image = { complete: false, addEventListener(type, callback) { imageLoaded = callback; } };
     const elements = new Map();
     const element = id => {
-        if (!elements.has(id)) elements.set(id, createElement());
+        if (!elements.has(id)) elements.set(id, {
+            innerHTML: '', style: {}, classList: { add() {}, remove() {} },
+            addEventListener() {}, querySelector: () => image
+        });
         return elements.get(id);
     };
-    const createElement = () => ({
-        dataset: {}, style: {}, children: [], classList: { add() {}, remove() {}, contains() { return false; } },
-        addEventListener() {}, removeEventListener() {},
-        setAttribute() {},
-        append() {},
-        replaceChildren(...children) { this.children = children; },
-        querySelector: () => image,
-        getBoundingClientRect: () => ({ top: 0, bottom: 0 })
-    });
     const chapterManga = { title: 'Test', cover: 'cover', chapters: [
         { id: 10.5, title: 'Decimal', createAt: '2026-10-18T00:00:00Z', pages: 2, folder: 'images' }
     ] };
     const context = {
-        heliumAgeGateReady: ageReady,
         auth: {}, db: {},
         onAuthStateChanged(auth, callback) { authChanged = callback; },
         getRouteParams: () => new URLSearchParams('id=m&chap=10.5'),
         mangaUrl: () => '/manga/m/', rawBadge, chapterUrl: () => '/manga/m/chapter/10.5/',
         localStorage: { getItem: () => '1', setItem() {} },
-        fetch: async () => { fetches++; return { json: async () => ({ m: chapterManga }) }; },
-        document: {
-    getElementById: element,
-    querySelector: () => ({}),
-    createElement,
-    createDocumentFragment: () => ({ append() {} }),
-    documentElement: { removeAttribute() {} }
-},
+        fetch: async () => ({ json: async () => ({ m: chapterManga }) }),
+        document: { getElementById: element, querySelector: () => ({}), documentElement: { removeAttribute() {} } },
         location: { href: '/manga/m/chapter/10.5/', origin: 'https://example.com' },
-        window: {
-            IntersectionObserver: true, innerHeight: 800, addEventListener() {}, removeEventListener() {},
-            requestAnimationFrame: () => 1, cancelAnimationFrame() {}
-        },
-        IntersectionObserver: class { observe() {} disconnect() {} },
-        createChapterImageQueue(urls, options) {
-            updateImageState = options.onState;
-            return { start() { updateImageState(0, 'loading', image, 1); },
-                setPriorityIndex() {}, retry() { return false; }, destroy() {} };
-        },
-        getChapterImageUrls: chapter => Array.from({ length: chapter.pages }, (_, index) =>
-            `${chapter.folder}/${chapter.images?.[index] || `${index + 1}.jpg`}`),
-        revealReadyPages(states, first, reveal) {
-            let next = first;
-            while (next < states.length && ['loaded', 'failed'].includes(states[next])) reveal(next++, states[next - 1]);
-            return next;
-        },
+        window: { addEventListener() {} },
         startChapterViews() {}, recordChapterPopularity() {},
         markChapterRead: async (uid, id, data, chapter) => {
             assert.equal(chapter, '10.5');
@@ -177,27 +114,20 @@ test('reader waits for age confirmation, image success and auth; duplicate callb
     vm.runInNewContext(readerSource, context);
     await authChanged({ uid: 'u' });
     await flush();
-    assert.equal(fetches, 0);
     assert.equal(writes, 0);
-    releaseAge();
-    await flush();
-    assert.equal(fetches, 1);
-    assert.equal(writes, 0);
-    image.complete = true;
-    image.naturalWidth = 100;
-    updateImageState(0, 'loaded', image, 1);
+    imageLoaded();
     await flush();
     assert.equal(writes, 1);
     await authChanged({ uid: 'u' });
     assert.equal(writes, 1);
     await authChanged(null);
-    updateImageState(0, 'loaded', image, 1);
+    imageLoaded();
     assert.equal(writes, 1);
 });
 
 test('follow renders existing UP component, clears it after reading, and handles progress failure', async () => {
     const followSource = (await readFile(new URL('../assets/js/follow.js', import.meta.url), 'utf8'))
-       .replace(/^import .*;\r?\n/gm, '');
+        .replace(/^import .*;\r?\n/gm, '');
     let authChanged;
     let restore;
     let progress = null;
