@@ -52,6 +52,14 @@ test('D1 staff adapter refreshes changed claims and rejects versions still pendi
  user.getIdTokenResult=async()=>({claims:{role:'admin',accessVersion:1}});await assert.rejects(context.currentStaffClaims(user),/pending/);
 });
 
+test('legacy Admin claims without accessVersion match D1 version zero',async()=>{
+ const context={MIGRATION_ROUTING:{authority:'cloudflare'},viewCallable:()=>async()=>({uid:'u',role:'admin',accessVersion:0})};vm.createContext(context);
+ vm.runInContext(strip(await read('assets/js/migration-staff.js')),context);
+ const user={uid:'u',getIdTokenResult:async()=>({claims:{role:'admin'}})};
+ assert.equal((await context.currentStaffClaims(user)).role,'admin');
+ assert.equal((await context.currentStaffClaims(user)).accessVersion,undefined);
+});
+
 function dom() {
     const nodes = new Map();
     function node(tag = 'div') {
