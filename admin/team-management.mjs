@@ -13,6 +13,44 @@ export function createTeamsPage({staff, dom=document, listTeams, createTeam, sav
         button.type='button';button.textContent=text;button.addEventListener('click',action);
         return button;
     }
+    const defaultAvatar='/assets/images/helium_logo.webp';
+    function avatarControl(form,input,manual='',fallback=defaultAvatar) {
+        const preview=dom.createElement('img');
+        preview.alt='Xem trước ảnh đại diện';
+        preview.width=44;preview.height=44;
+        preview.src=manual||fallback;
+        let objectURL=null,removeManual=false;
+        const clearPreview=()=>{
+            if(objectURL)URL.revokeObjectURL(objectURL);
+            objectURL=null;
+        };
+        const remove=makeButton('Bỏ ảnh đã chọn hoặc đã tải',()=>{
+            clearPreview();
+            input.value='';
+            removeManual=true;
+            preview.src=fallback;
+        });
+        input.addEventListener('change',()=>{
+            clearPreview();
+            const file=input.files?.[0];
+            objectURL=file?URL.createObjectURL(file):null;
+            preview.src=objectURL||(removeManual?'':manual)||fallback;
+        });
+        form.appendChild(preview);form.appendChild(remove);
+        return {removed:()=>removeManual,dispose:clearPreview,reset(){
+            clearPreview();
+            input.value='';
+            removeManual=false;
+            preview.src=manual||fallback;
+        }};
+    }
+    const currentAvatarControls=[];
+    async function uploadAvatar(file,teamId) {
+        return uploadTeamAvatar(file,teamId,{onProgress:stage=>{
+            status.textContent=stage==='converting'?'Đang chuẩn bị ảnh…':
+                stage==='uploaded'?'Đã tải ảnh. Đang lưu team…':'Đang tải ảnh lên…';
+        }});
+    }
     function showError(error) {
         status.textContent=`Không thể hoàn tất: ${error?.message||'Lỗi không xác định.'}`;
         status.dataset.state='error';
@@ -53,6 +91,7 @@ export function createTeamsPage({staff, dom=document, listTeams, createTeam, sav
         }
     }
     function render() {
+        for(const control of currentAvatarControls.splice(0))control.dispose();
         list.replaceChildren();
         const leadersByTeam=new Map(teams.map(team=>[team.id,[]]));
         for(const leader of leaders) {
@@ -60,14 +99,11 @@ export function createTeamsPage({staff, dom=document, listTeams, createTeam, sav
             leadersByTeam.get(leader.teamId).push(leader);
         }
         for(const team of teams) {
+            const assigned=leadersByTeam.get(team.id)||[];
             const section=dom.createElement('section');section.className='team-card';
             const heading=dom.createElement('h3');
             heading.textContent=`${team.name} (${team.id})${team.active?'':' — không hoạt động'}`;
             section.appendChild(heading);
-            if(team.avatar){
-                const avatar=dom.createElement('img');avatar.src=team.avatar;avatar.alt='';avatar.style.cssText='width:44px;height:44px;border-radius:8px;object-fit:cover';
-                section.appendChild(avatar);
-            }
             const count=dom.createElement('p');
             const mangaCount=catalogue?Object.values(catalogue).filter(manga=>(manga.teamId||manga.team)===team.id||manga.team===team.name).length:0;
             count.textContent=`Số manga: ${mangaCount}`;
@@ -77,35 +113,29 @@ export function createTeamsPage({staff, dom=document, listTeams, createTeam, sav
             const avatar=dom.createElement('input');avatar.name='avatar';avatar.type='file';avatar.accept='image/jpeg,image/png,image/webp,image/gif,image/avif';
             const description=dom.createElement('textarea');description.name='description';description.value=team.description||'';description.maxLength=500;
             const active=dom.createElement('input');active.name='active';active.type='checkbox';active.checked=team.active!==false;
-            const preview=dom.createElement('img');preview.style.cssText='width:44px;height:44px;border-radius:8px;object-fit:cover';
-            preview.src=team.avatar||'/assets/images/helium_logo.webp';
-            avatar.addEventListener('change',()=>{const file=avatar.files?.[0];if(file)preview.src=URL.createObjectURL(file);});
             for(const [labelText,input] of [['Tên hiển thị',name],['Ảnh đại diện',avatar],['Mô tả',description]]) {
                 const label=dom.createElement('label');label.textContent=labelText;label.appendChild(input);form.appendChild(label);
             }
-            form.appendChild(preview);
+            const avatarState=avatarControl(form,avatar,team.avatar,assigned.find(leader=>leader.avatar)?.avatar||defaultAvatar);
+            currentAvatarControls.push(avatarState);
             const activeLabel=dom.createElement('label');activeLabel.textContent='Hoạt động';activeLabel.appendChild(active);form.appendChild(activeLabel);
             const activeHelp=dom.createElement('p');activeHelp.className='team-active-help';
-            activeHelp.textContent='Team không hoạt động bị ẩn khỏi public và Team Leader mất quyền quản trị team; manga, chapter, lịch sử views và report được giữ nguyên.';
+            activeHelp.textContent='Khi tắt, Team Leader mất quyền quản trị team. Trang công khai, manga, chương, lịch sử lượt xem và báo cáo vẫn giữ nguyên.';
             form.appendChild(activeHelp);
             const save=dom.createElement('button');save.type='submit';save.textContent='Lưu thông tin';
             form.appendChild(save);
             form.addEventListener('submit',event=>{
                 event.preventDefault();
-                if(!active.checked&&!confirmAction(`Tắt hoạt động team ${team.name}? Manga, chapter, views và report sẽ được giữ nguyên.`))return;
+                if(team.active!==false&&!active.checked&&!confirmAction(`Tắt hoạt động team ${team.name}? Team Leader sẽ mất quyền quản trị team.`))return;
                 void runMutation(async()=>{
-                    let avatarUrl=team.avatar||'';
+                    let avatarUrl=avatarState.removed()?'':team.avatar||'';
                     const file=avatar.files?.[0];
-                    if(file&&uploadTeamAvatar)avatarUrl=(await uploadTeamAvatar(file,team.id)).url;
+                    if(file&&uploadTeamAvatar)avatarUrl=(await uploadAvatar(file,team.id)).url;
                     await saveTeam({id:team.id,name:name.value,avatar:avatarUrl,description:description.value,active:active.checked});
                 },`Đã cập nhật ${team.name}.`);
             });
             section.appendChild(form);
             const leaderHeading=dom.createElement('h4');leaderHeading.textContent='Leader hiện tại';section.appendChild(leaderHeading);
-            const assigned=leadersByTeam.get(team.id)||[];
-            if(!team.avatar&&assigned[0]?.avatar){
-                const avatar=dom.createElement('img');avatar.src=assigned[0].avatar;avatar.alt='';avatar.style.cssText='width:44px;height:44px;border-radius:8px;object-fit:cover';section.appendChild(avatar);
-            }
             if(!assigned.length) {
                 const empty=dom.createElement('p');empty.textContent='Chưa có leader.';section.appendChild(empty);
                 section.appendChild(makeButton('Gán Leader',()=>openLeaderDialog(team,null)));
@@ -146,6 +176,8 @@ export function createTeamsPage({staff, dom=document, listTeams, createTeam, sav
             },`Đã gán Leader ${email}.`).finally(()=>leaderDialog.close?.());
         });
     }
+    const createAvatarInput=field(createForm,'avatar');
+    const createAvatarState=createAvatarInput?avatarControl(createForm,createAvatarInput):null;
     createForm.addEventListener('submit',event=>{
         event.preventDefault();
         const name=field(createForm,'name').value.trim();
@@ -166,7 +198,7 @@ export function createTeamsPage({staff, dom=document, listTeams, createTeam, sav
             await createTeam(data);
             if(avatarFile&&uploadTeamAvatar){
                 try{
-                    const uploaded=await uploadTeamAvatar(avatarFile,id);
+                    const uploaded=await uploadAvatar(avatarFile,id);
                     await saveTeam({id,name,avatar:uploaded.url,description:data.description,active:true});
                 }catch(error){throw new Error(`Team đã tạo thành công nhưng tải ảnh thất bại: ${error.message||error}`);}
             }
@@ -174,6 +206,8 @@ export function createTeamsPage({staff, dom=document, listTeams, createTeam, sav
                 try{await changeAccess({uid:leader.uid,role:'team_leader',teamId:id});}
                 catch(error){throw new Error(`Team đã tạo thành công nhưng gán leader thất bại: ${error.message||error}`);}
             }
+            createAvatarState?.reset();
+            createForm.reset?.();
             return leader;
         },`Đã tạo team ${data.name}${leaderEmail?' và gán leader':''}.`);
     });
