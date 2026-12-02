@@ -36,14 +36,16 @@ document.querySelectorAll(".sidebar a").forEach(link => {
 
 });
 // Navigation visibility only; report callables and report-page guard enforce admin access.
-const adminOnlyLinks = document.querySelectorAll('[data-admin-report-link], [data-admin-team-link]');
+const adminOnlyLinks = document.querySelectorAll('[data-admin-report-link], [data-admin-team-link], [data-admin-chat-link]');
 if (adminOnlyLinks.length) {
-    import('../assets/js/firebase-session.js').then(({auth, onAuthStateChanged}) => {
+    Promise.all([import('../assets/js/firebase-session.js'), import('../assets/js/community-config.mjs')]).then(([{auth, onAuthStateChanged}, {COMMUNITY_ENABLED}]) => {
         onAuthStateChanged(auth, async user => {
             for (const link of adminOnlyLinks) link.hidden = true;
             if (!user) return;
             const result = await user.getIdTokenResult();
-            if (auth.currentUser === user) for (const link of adminOnlyLinks) link.hidden = result.claims.role !== 'admin';
+            if (auth.currentUser === user) for (const link of adminOnlyLinks) {
+                link.hidden = result.claims.role !== 'admin' || (link.hasAttribute('data-admin-chat-link') && !COMMUNITY_ENABLED);
+            }
         });
     }).catch(() => {});
 }

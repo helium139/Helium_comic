@@ -49,8 +49,8 @@ loginBtn.addEventListener(
                 "Đăng nhập thành công!"
             );
 
-            window.location.href =
-                "/";
+            const next = new URLSearchParams(location.search).get('next');
+            window.location.href = next === '/chat/' ? next : '/';
 
 
         } catch(error) {

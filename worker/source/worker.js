@@ -1,4 +1,6 @@
 import { setPick } from "../../assets/js/admin-picks-order.mjs";
+import {communityGateway} from '../community/gateway.mjs';
+export {CommunityRoom} from '../community/room.mjs';
 import { verifyFirebaseToken } from "./firebase-auth.js";
 import { imageFormat } from "./image-format.js";
 import {
@@ -743,4 +745,11 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
     };
 }
 
-export default createWorker();
+const cms = createWorker();
+export default {
+    fetch(request, env, ctx) {
+        return new URL(request.url).pathname.startsWith('/community/')
+            ? communityGateway(request, env)
+            : cms.fetch(request, env, ctx);
+    },
+};

@@ -157,6 +157,12 @@ content="website">
   </section>
   
   
+    <section class="community-chat" data-community="preview" aria-labelledby="community-preview-title" hidden>
+      <header><h2 id="community-preview-title">Live Chat</h2><span data-chat-status role="status"></span></header>
+      <ol data-chat-feed aria-label="Tin nhắn cộng đồng" tabindex="0"></ol>
+      <button type="button" data-chat-latest hidden>Tin nhắn mới</button>
+      <a href="/chat/" data-chat-join>Tham gia chat</a>
+    </section>
     <div class="update-section">
   <h2 class="section-title">🐹 Cập nhật mới nhất</h2>
 
@@ -233,6 +239,7 @@ content="website">
 </footer>
 <script type="module" src="/assets/js/auth.js"></script>
 <script type="module" src="/assets/js/script.js"></script>
+<script type="module" src="/assets/js/community-chat.mjs"></script>
 
 </body>
 </html>

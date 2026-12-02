@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com; style-src 'self'; img-src 'self' https://lh3.googleusercontent.com; connect-src 'self' https://*.googleapis.com wss://helium-cms.mylengoctra06.workers.dev; frame-src https://helium-team-d7f80.firebaseapp.com; base-uri 'none'; form-action 'none'">
+  <title>Live Chat · HeliumTG</title>
+  <link rel="icon" href="/assets/images/helium_logo.webp">
+  <link rel="stylesheet" href="/assets/css/community-chat.css">
+</head>
+<body class="community-page">
+  <main class="community-chat" data-community="room" aria-labelledby="chat-title">
+    <header>
+      <a href="/"><img src="/assets/images/helium_logo.webp" width="32" height="32" alt=""> HeliumTG</a>
+      <h1 id="chat-title">Live Chat</h1>
+      <span data-chat-status role="status">Chat chưa mở.</span>
+    </header>
+    <ol data-chat-feed aria-label="Tin nhắn cộng đồng" tabindex="0"></ol>
+    <button type="button" data-chat-latest hidden>Tin nhắn mới</button>
+    <form data-chat-form hidden>
+      <label for="message">Tin nhắn</label>
+      <div class="community-compose">
+        <textarea id="message" rows="2" required></textarea>
+        <button type="submit" disabled>Gửi</button>
+      </div>
+      <p data-chat-feedback role="status"></p>
+    </form>
+  </main>
+  <script type="module" src="/assets/js/community-chat.mjs"></script>
+</body>
+</html>
