@@ -155,3 +155,105 @@ subject to included allowance consumption and actual account usage.
 - Recheck the empty-feed state only if production naturally has no messages.
 - Verify the authenticated composer above the virtual keyboard on a physical
   mobile device.
+
+## P0 chapter image upload regression — 2026-12-02
+
+- Root cause: the `R2_PUBLIC_URL` Worker variable disappeared in deployment
+  `42d64c43-3e7e-4900-9bae-d0b844c198c4` after the Phase C Wrangler config
+  omitted it. Version `7b135ebf-3b5b-4e19-a237-849ca813f022` had the binding;
+  versions `55441054-0c46-4088-a1d4-38d41d38639d` and active
+  `7db8845f-a5fb-4ab6-aebc-bb9cce1e4384` do not. The `/upload` handler
+  dereferences `env.R2_PUBLIC_URL.replace(...)` after `BUCKET.put`, producing
+  the caught `TypeError` and generic HTTP 500. The write-before-validation
+  order could leave an orphan R2 object.
+- Reproduction: Wrangler tail at `2026-12-02 18:51:23` recorded a POST to
+  `/upload` and `errorType: TypeError`. The browser returned
+  `{"success":false,"error":"CMS operation failed","message":"CMS operation failed"}`.
+  Existing Worker logging intentionally omits the exception message/stack; the
+  pretty tail output did not include a request ID.
+- Hotfix commit: `e7beccdf` on
+  `hotfix/chapter-upload-r2-public-url`; PR #28.
+- Files changed: `worker/source/wrangler.toml`,
+  `worker/source/worker.js`, `admin/api/upload.js`, and
+  `scripts/test-worker-authorization.mjs`.
+- Local verification: Worker authorization suite 42/42 passed; Wrangler
+  4.170.0 production config dry-run passed and retained `BUCKET`, `CHAT_ROOM`,
+  chat vars, and the migration.
+- Production release: the owner approved deployment on 2026-12-02. Wrangler
+  4.170.0 deployed version
+  `98e32e3e-867f-49de-98b3-3752790528ec`; Wrangler reports it serving 100% of
+  `helium-cms` traffic. Production `/status` returned HTTP 200.
+- Active version configuration was checked without exposing secret values:
+  `R2_PUBLIC_URL` matches the host used by the live
+  `https://heliumtg.com/assets/data/data.json` catalogue, and a production
+  WebP image at that host returned HTTP 200. `BUCKET` remains bound to
+  `helium-comic`; `CHAT_ROOM` and `CHAT_ENABLED=true` remain configured.
+  `community-chat-v1` remains in the Wrangler config; the ledger Worker was
+  not redeployed.
+- The previous failed upload may have left an R2 object: the old handler
+  performed `BUCKET.put` before the missing-URL dereference. Wrangler 4.170.0
+  has get/put/delete commands but no object-list command; bucket info reported
+  19,513 objects, which cannot identify objects under the test manga prefix.
+  Do not delete objects without confirming their keys belong to the test manga.
+- Owner's single production retest: Tail recorded `/upload` HTTP 200 in
+  8,123 ms (Ray `a63c1383a8d305e6`), followed by `/new-chapter` HTTP 503 in
+  30,312 ms (Ray `a63c13b7c93805e6`).
+- Timeout diagnosis: the Tail log only records
+  `route: /new-chapter, operation: request, outcome: timeout`. The common
+  catch maps every `TimeoutError` to “Image storage timed out”; it does not
+  log the `bounded()` operation label. The code has both GitHub response-body
+  and R2 read/body/metadata/write/verification timeouts in this flow, so the
+  exact timed-out operation cannot be determined from this request's logs.
+- Partial state: the authoritative CMS `/mangas` response and the live
+  production catalogue both still show `system-test-temporary` with zero
+  published chapters. GitHub history has no new `data.json` commit. Thus no
+  partial chapter catalogue update is visible. The `/upload` 200 confirms
+  that its R2 write returned successfully, but Tail does not capture its
+  response body/key.
+- R2 state: bucket info returned 19,513 objects before and after the attempt;
+  this aggregate cannot identify the uploaded source or any partial promotion.
+  Wrangler has no object-list command, so no test-prefix object was deleted.
+  Do not retry or remove R2 data until the exact uploaded key/URL and partial
+  promotion state are established.
+- The version-filtered POST Tail was stopped after capturing these requests.
+  The test manga remains with zero published chapters. Upload URL reachability,
+  exact timeout operation, object-level partial state, and cleanup remain
+  pending. Disable the website chatbox only after upload verification, per the
+  owner's separate request; no chatbox change has been deployed.
+- The owner could not recover the upload response URL from Network and could
+  not provide an R2 prefix listing. No retry was performed.
+- Diagnostic follow-up commit `673c0598` adds only fixed `timeoutOperation`
+  labels to timeout logs and passes the existing R2 timeout setting into both
+  new-chapter promotion branches; production defaults remain 30 seconds.
+  Worker authorization suite: 43/43 passed. Wrangler 4.170.0 dry-run passed.
+- The owner approved this diagnostic release. Active version is now
+  `60e65260-80fc-462d-b5b3-c4f5467749dc` at 100% traffic. `/status` returns
+  HTTP 200; version details confirm the production R2 URL, `BUCKET` binding,
+  `CHAT_ROOM`, and `CHAT_ENABLED=true` remain intact.
+- The owner prepared `SYSTEM TEST - TEMPORARY`, Chap 1, with one selected
+  `1_01.jpg` test image (0.21 MB). One `Upload Chapter` click was performed.
+  The page remained at 0% / `Đang chuẩn bị...`, retained the selected image,
+  and showed no success or error. Tail was attached after the click and saw
+  only the scheduled Alarm, so it cannot establish whether the upload request
+  was sent; no POST result or image URL was verified. Tail is stopped. Do not
+  retry or clean up without fresh owner approval and a known object key. Leave
+  chatbox changes pending until an actual upload and its public image URL are
+  verified. A read-only production GET `/mangas` returned HTTP 200 and still
+  showed an empty `chapters` array for `system-test-temporary`.
+- Diagnostic follow-up (2026-12-02, no further Upload): `wrangler deployments status --name helium-cms`
+  reconfirmed version
+  `60e65260-80fc-462d-b5b3-c4f5467749dc` at 100%. Cloudflare Observability
+  Events for the last hour showed 0 success, 0 error, and no events, so it
+  did not expose a historical trace for the prior click. Wrangler Tail is
+  live-only.
+- R2 bucket info now reports 19,514 objects, versus the previous checkpoint's
+  19,513. This aggregate increase is consistent with a new object but cannot
+  attribute it to the test; no object key or URL is known. The upload code
+  creates a random key under `system-test-temporary/chap1/`; Wrangler 4.170.0
+  supports get/put/delete but has no object-list command. No object was read
+  or deleted.
+- A new Tail was armed with the POST method filter and version filter
+  `60e65260-80fc-462d-b5b3-c4f5467749dc`; Cloudflare accepted it (HTTP 200)
+  and its WebSocket returned pongs. It covers POSTs to both `/upload` and
+  `/new-chapter` on that Worker version; no request has been sent to it yet.
+  Any additional Upload requires fresh owner approval.

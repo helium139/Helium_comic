@@ -384,6 +384,26 @@ test('GitHub request timeout returns a controlled response instead of leaving ed
     assert.ok(h.logs.some(entry => entry.service === 'github' && entry.outcome === 'timeout'));
 });
 
+test('new chapter timeout logs its fixed operation label without committing catalogue data', { timeout: 5000 }, async () => {
+    const h = harness({ r2TimeoutMs: 20 });
+    const uploadResponse = await h.call('/upload', upload('own/chap1'), leader);
+    const uploaded = await uploadResponse.json();
+    const get = h.BUCKET.get.bind(h.BUCKET);
+    h.BUCKET.get = key => key === uploaded.key ? new Promise(() => {}) : get(key);
+    const response = await h.call('/new-chapter', {
+        manga: 'own', chapterNumber: 1, title: 'Ch 1', imageCount: 1,
+        images: [uploaded.key.split('/').pop()]
+    }, leader);
+
+    assert.equal(response.status, 503);
+    const timeout = h.logs.find(entry => entry.route === '/new-chapter' && entry.outcome === 'timeout');
+    assert.equal(timeout.timeoutOperation, 'R2 image read');
+    assert.equal(h.commits.length, 0);
+    assert.equal(h.catalogue().own.chapters.some(chapter => chapter.id === 1), false);
+    assert.equal(h.objects.has(uploaded.key), true);
+    assert.doesNotMatch(JSON.stringify(h.logs), /PRIVATE_SECRET|PRIVATE_GITHUB_ERROR/);
+});
+
 test('chapter edit lock read timeout returns a controlled response', { timeout: 5000 }, async () => {
     const h = harness({ r2TimeoutMs: 20 });
     await setCurrentChapterImages(h, ['webp']);
@@ -585,6 +605,21 @@ test('team avatar upload is admin-only and stores an authorized public R2 key', 
     assert.equal((await h.call('/upload',form,await token({role:'admin'}))).status,200);
     const response=await h.call('/upload',upload(undefined,'avatar.jpg',{kind:'team-avatar',teamId:'other-team'}),leader);
     assert.equal(response.status,403);
+});
+
+test('chapter and avatar uploads fail before R2 writes when the public URL is missing', async () => {
+    for (const [form, jwt] of [
+        [upload('own/chap1'), leader],
+        [upload(undefined, 'avatar.jpg', { kind: 'team-avatar', teamId: 'other-team' }), admin]
+    ]) {
+        const h = harness();
+        delete h.env.R2_PUBLIC_URL;
+        const response = await h.call('/upload', form, jwt);
+        assert.equal(response.status, 503);
+        assert.equal((await response.json()).message, 'Image storage is not configured');
+        assert.equal(h.r2Calls.put, 0);
+        assert.equal(h.objects.size, 0);
+    }
 });
 
 test('uploads reject traversal, arbitrary keys, unexpected prefixes and cross-team writes', async () => {
