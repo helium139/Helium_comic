@@ -1,0 +1,42 @@
+name = "helium-view-ledger-prod"
+main = "runtime.mjs"
+compatibility_date = "2026-11-23"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
+version_metadata = { binding = "CF_VERSION_METADATA" }
+[limits]
+cpu_ms = 100
+[triggers]
+crons = ["10 0 1 * *"]
+[vars]
+GOOGLE_REPORT_FOLDER_ID = "1GWyXkkD-t_1rkkI5uWx2y95iUNHdUsa3"
+CUTOVER_ENABLED = "true"
+VIEW_WORKERS_PLAN = "paid"
+VIEW_REPORT_SCHEDULER = "cloudflare"
+# The production frontend no longer acquires reCAPTCHA App Check tokens.
+ENFORCE_APP_CHECK = "false"
+FIREBASE_PROJECT_NUMBER = "351410825333"
+FIREBASE_APP_ID = "1:351410825333:web:f02fc89a3ab18bf272703c"
+FIREBASE_WEB_API_KEY = "AIzaSyBAXG1_rRHKkn9jP4IIIMzTbZmttTuzr1g"
+FIREBASE_PROJECT_ID = "helium-team-d7f80"
+D1_PROFILES_ENABLED = "true"
+D1_COMMENTS_ENABLED = "true"
+MANGA_STATS_ENABLED = "true"
+NATIVE_VIEWS_ENABLED = "true"
+MIGRATION_DATABASE_ID = "37756c1c-480d-4bd3-86c3-2883109bd005"
+VIEW_WRITER_EPOCH = "d1-prod-d308dace"
+FRONTEND_ORIGIN = "https://heliumtg.com"
+VIEW_FRONTEND_ORIGIN = "https://heliumtg.com"
+[[d1_databases]]
+binding = "DB"
+database_name = "helium-view-production-restore-20261201-13f464d32"
+database_id = "37756c1c-480d-4bd3-86c3-2883109bd005"
+
+[[ratelimits]]
+name = "POPULARITY_LIMITER"
+namespace_id = "2026120101"
+[ratelimits.simple]
+limit = 60
+period = 60
+

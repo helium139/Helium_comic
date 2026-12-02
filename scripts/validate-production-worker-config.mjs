@@ -1,0 +1,22 @@
+import {readFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+
+const path='worker/view-runtime/wrangler.ledger-production-closed.toml';
+const config=await readFile(path,'utf8');
+assert.match(config,/^workers_dev = true$/m);
+assert.match(config,/^crons = \["10 0 1 \* \*"\]$/m);
+assert.match(config,/^CUTOVER_ENABLED = "true"$/m);
+assert.match(config,/^VIEW_WORKERS_PLAN = "paid"$/m);
+assert.match(config,/^VIEW_REPORT_SCHEDULER = "cloudflare"$/m);
+assert.match(config,/^FIREBASE_PROJECT_ID = "helium-team-d7f80"$/m);
+assert.match(config,/^FIREBASE_PROJECT_NUMBER = "351410825333"$/m);
+assert.match(config,/^VIEW_WRITER_EPOCH = "d1-prod-d308dace"$/m);
+assert.match(config,/^MIGRATION_DATABASE_ID = "37756c1c-480d-4bd3-86c3-2883109bd005"$/m);
+assert.match(config,/^database_id = "37756c1c-480d-4bd3-86c3-2883109bd005"$/m);
+assert.match(config,/^D1_PROFILES_ENABLED = "true"$/m);
+assert.match(config,/^D1_COMMENTS_ENABLED = "true"$/m);
+assert.match(config,/^MANGA_STATS_ENABLED = "true"$/m);
+assert.match(config,/^NATIVE_VIEWS_ENABLED = "true"$/m);
+assert.doesNotMatch(config,/VIEW_REPORT_SCHEDULER = "google"/);
+assert.doesNotMatch(config,/CUTOVER_ENABLED = "false"/);
+console.log(JSON.stringify({validated:true,config:path,cron:'10 0 1 * *',database:'37756c1c-480d-4bd3-86c3-2883109bd005'}));
