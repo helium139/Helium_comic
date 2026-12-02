@@ -1,0 +1,42 @@
+.devtools-notice {
+    position: fixed;
+    z-index: 10000;
+    inset-inline-end: 1rem;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    width: min(25rem, calc(100vw - 2rem));
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: start;
+    gap: .65rem;
+    overflow: hidden;
+    padding: .8rem;
+    border: 1px solid #e6b951;
+    border-radius: .75rem;
+    background: #fff9e6;
+    color: #252036;
+    box-shadow: 0 .4rem 1.3rem #14102635;
+    pointer-events: none;
+}
+.devtools-notice p { margin: .25rem 0 0; font-size: .875rem; line-height: 1.4; }
+.devtools-notice button {
+    pointer-events: auto;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    min-width: 2rem;
+    min-height: 2rem;
+    cursor: pointer;
+}
+.devtools-notice-progress {
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: #e6b951;
+    transform-origin: left;
+    animation: devtools-notice-countdown 3s linear both;
+}
+[data-theme="dark"] .devtools-notice { background: #231d32; color: #fff8df; border-color: #9c7430; }
+@keyframes devtools-notice-countdown { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .devtools-notice-progress { animation: none; } }
