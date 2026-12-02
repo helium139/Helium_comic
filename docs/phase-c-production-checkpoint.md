@@ -179,12 +179,30 @@ subject to included allowance consumption and actual account usage.
 - Local verification: Worker authorization suite 42/42 passed; Wrangler
   4.170.0 production config dry-run passed and retained `BUCKET`, `CHAT_ROOM`,
   chat vars, and the migration.
-- Production state: no hotfix deployed; active Worker remains
-  `7db8845f-a5fb-4ab6-aebc-bb9cce1e4384`. The `helium-comic` bucket exists,
-  but a successful post-fix production R2 upload is not yet verified.
-- Temporary test manga `system-test-temporary` exists with zero chapters.
-  Preserve it until the approved post-deploy verification, then remove only
-  that test manga and its associated test objects.
-- Remaining limitations: no request ID or raw exception message/stack was
-  captured; production upload verification, cleanup, and deployment approval
-  are pending. Do not deploy until the owner separately approves.
+- Production release: the owner approved deployment on 2026-12-02. Wrangler
+  4.170.0 deployed version
+  `98e32e3e-867f-49de-98b3-3752790528ec`; Wrangler reports it serving 100% of
+  `helium-cms` traffic. Production `/status` returned HTTP 200.
+- Active version configuration was checked without exposing secret values:
+  `R2_PUBLIC_URL` matches the host used by the live
+  `https://heliumtg.com/assets/data/data.json` catalogue, and a production
+  WebP image at that host returned HTTP 200. `BUCKET` remains bound to
+  `helium-comic`; `CHAT_ROOM` and `CHAT_ENABLED=true` remain configured.
+  `community-chat-v1` remains in the Wrangler config; the ledger Worker was
+  not redeployed.
+- The previous failed upload may have left an R2 object: the old handler
+  performed `BUCKET.put` before the missing-URL dereference. Wrangler 4.170.0
+  has get/put/delete commands but no object-list command; bucket info reported
+  19,513 objects, which cannot identify objects under the test manga prefix.
+  Do not delete objects without confirming their keys belong to the test manga.
+- Temporary test manga `system-test-temporary` exists with zero published
+  chapters. A new Tail filtered to POST requests on version
+  `98e32e3e-867f-49de-98b3-3752790528ec` is running for the one owner-authorized
+  production retest. After the owner saves the isolated test chapter, verify
+  the `/upload` result and returned image URL, then clean only confirmed
+  objects and catalogue data belonging to this temporary manga.
+- Remaining limitations: the exact old exception message/stack and request ID
+  were not captured; the earlier R2 object keys cannot yet be enumerated.
+  Upload success, image rendering, and test-data cleanup remain pending.
+  Disable the website chatbox only after upload verification, per the owner's
+  separate request; no chatbox change has been deployed.
