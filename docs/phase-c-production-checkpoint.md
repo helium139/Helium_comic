@@ -195,14 +195,28 @@ subject to included allowance consumption and actual account usage.
   has get/put/delete commands but no object-list command; bucket info reported
   19,513 objects, which cannot identify objects under the test manga prefix.
   Do not delete objects without confirming their keys belong to the test manga.
-- Temporary test manga `system-test-temporary` exists with zero published
-  chapters. A new Tail filtered to POST requests on version
-  `98e32e3e-867f-49de-98b3-3752790528ec` is running for the one owner-authorized
-  production retest. After the owner saves the isolated test chapter, verify
-  the `/upload` result and returned image URL, then clean only confirmed
-  objects and catalogue data belonging to this temporary manga.
-- Remaining limitations: the exact old exception message/stack and request ID
-  were not captured; the earlier R2 object keys cannot yet be enumerated.
-  Upload success, image rendering, and test-data cleanup remain pending.
-  Disable the website chatbox only after upload verification, per the owner's
-  separate request; no chatbox change has been deployed.
+- Owner's single production retest: Tail recorded `/upload` HTTP 200 in
+  8,123 ms (Ray `a63c1383a8d305e6`), followed by `/new-chapter` HTTP 503 in
+  30,312 ms (Ray `a63c13b7c93805e6`).
+- Timeout diagnosis: the Tail log only records
+  `route: /new-chapter, operation: request, outcome: timeout`. The common
+  catch maps every `TimeoutError` to “Image storage timed out”; it does not
+  log the `bounded()` operation label. The code has both GitHub response-body
+  and R2 read/body/metadata/write/verification timeouts in this flow, so the
+  exact timed-out operation cannot be determined from this request's logs.
+- Partial state: the authoritative CMS `/mangas` response and the live
+  production catalogue both still show `system-test-temporary` with zero
+  published chapters. GitHub history has no new `data.json` commit. Thus no
+  partial chapter catalogue update is visible. The `/upload` 200 confirms
+  that its R2 write returned successfully, but Tail does not capture its
+  response body/key.
+- R2 state: bucket info returned 19,513 objects before and after the attempt;
+  this aggregate cannot identify the uploaded source or any partial promotion.
+  Wrangler has no object-list command, so no test-prefix object was deleted.
+  Do not retry or remove R2 data until the exact uploaded key/URL and partial
+  promotion state are established.
+- The version-filtered POST Tail was stopped after capturing these requests.
+  The test manga remains with zero published chapters. Upload URL reachability,
+  exact timeout operation, object-level partial state, and cleanup remain
+  pending. Disable the website chatbox only after upload verification, per the
+  owner's separate request; no chatbox change has been deployed.
