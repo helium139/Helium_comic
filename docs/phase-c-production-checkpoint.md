@@ -230,6 +230,9 @@ subject to included allowance consumption and actual account usage.
   `60e65260-80fc-462d-b5b3-c4f5467749dc` at 100% traffic. `/status` returns
   HTTP 200; version details confirm the production R2 URL, `BUCKET` binding,
   `CHAT_ROOM`, and `CHAT_ENABLED=true` remain intact.
-- A further save attempt still requires the owner's confirmation. The current
-  UI may re-upload the selected file on retry; avoid another attempt until
-  object-level state and the intended retry path are agreed.
+- The owner approved one test-only Save retry, but it was not executed: the
+  active CMS tab showed the real manga `Băng Giá Trên Em`, chapter 26, with
+  zero selected images. No UI action or upload was performed. The Tail for
+  version `60e65260-80fc-462d-b5b3-c4f5467749dc` was stopped. Wait for the
+  owner to prepare `system-test-temporary` with the test image, then recheck
+  the target before using the one approved Save attempt.
