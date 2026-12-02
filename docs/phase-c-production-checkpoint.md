@@ -230,9 +230,12 @@ subject to included allowance consumption and actual account usage.
   `60e65260-80fc-462d-b5b3-c4f5467749dc` at 100% traffic. `/status` returns
   HTTP 200; version details confirm the production R2 URL, `BUCKET` binding,
   `CHAT_ROOM`, and `CHAT_ENABLED=true` remain intact.
-- The owner approved one test-only Save retry, but it was not executed: the
-  active CMS tab showed the real manga `Băng Giá Trên Em`, chapter 26, with
-  zero selected images. No UI action or upload was performed. The Tail for
-  version `60e65260-80fc-462d-b5b3-c4f5467749dc` was stopped. Wait for the
-  owner to prepare `system-test-temporary` with the test image, then recheck
-  the target before using the one approved Save attempt.
+- The owner prepared `SYSTEM TEST - TEMPORARY`, Chap 1, with one selected
+  `1_01.jpg` test image (0.21 MB). One `Upload Chapter` click was performed.
+  The page remained at 0% / `Đang chuẩn bị...`, retained the selected image,
+  and showed no success or error. Tail was attached after the click and saw
+  only the scheduled Alarm, so it cannot establish whether the upload request
+  was sent; no POST result or image URL was verified. Tail is stopped. Do not
+  retry or clean up without fresh owner approval and a known object key. Leave
+  chatbox changes pending until an actual upload and its public image URL are
+  verified.
