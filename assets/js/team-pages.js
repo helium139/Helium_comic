@@ -32,7 +32,7 @@ async function init() {
         ]);
         if (!detail) {
             root.innerHTML = '<h1>Thông tin nhóm dịch</h1><div class="teams-grid"></div>';
-            root.querySelector(".teams-grid").innerHTML = teams.filter(team=>team.active!==false).map(team => {
+            root.querySelector(".teams-grid").innerHTML = teams.map(team => {
                 const entries = sortTeamManga(teamManga(catalogue, team.id));
                 const latest = entries.find(([, manga]) => getUpdateTime(manga) > 0)?.[1];
                 return `<a class="team-card" href="${teamURL(team.id)}">${portrait(team)}<div class="team-copy">
@@ -44,7 +44,6 @@ async function init() {
         }
         const team = teams.find(team => team.id === id);
         if (!team) { message("Không tìm thấy nhóm dịch."); return; }
-        if (team.active === false) { message("Nhóm dịch này hiện không hoạt động."); return; }
         const entries = sortTeamManga(teamManga(catalogue, team.id));
         document.title = `${team.name} | HeliumTG`;
         root.innerHTML = `<nav class="team-breadcrumb" aria-label="Đường dẫn"><a href="/">Trang chủ</a> <span aria-hidden="true">›</span> <a href="/teams">Nhóm dịch</a> <span aria-hidden="true">›</span> <span aria-current="page">${esc(team.name)}</span></nav>

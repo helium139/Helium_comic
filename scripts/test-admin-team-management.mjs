@@ -80,5 +80,6 @@ test('Team UI uses file avatars, no create active toggle, and leader identity fa
     assert.match(dashboard,/leader-team-context/);
     assert.match(dashboard,/getDashboardScope\(currentStaff, "heliumtg"/);
     const teamPages=await readFile(new URL('../assets/js/team-pages.js',import.meta.url),'utf8');
-    assert.match(teamPages,/team.active === false/);
+    assert.match(teamPages,/\.innerHTML = teams\.map\(team =>/);
+    assert.doesNotMatch(teamPages,/team\.active\s*===\s*false/);
 });
