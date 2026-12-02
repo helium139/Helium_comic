@@ -18792,31 +18792,5 @@
         "pickOrder": 999,
         "chapters": [],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/tets/cover-94e8331a-757d-4fee-be17-ffbba7b53a0c.webp"
-    },
-    "system-test-temporary": {
-        "title": "SYSTEM TEST - TEMPORARY",
-        "original_title": ".",
-        "author": ".",
-        "status": "Ongoing",
-        "description": ".",
-        "tags": [],
-        "isRawCaughtUp": false,
-        "teamId": "heliumtg",
-        "team": "HeliumTG",
-        "adminPick": false,
-        "pickOrder": 999,
-        "chapters": [
-            {
-                "id": 1,
-                "title": "Chap 1",
-                "createAt": "2026-12-02T18:13:07.718Z",
-                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/system-test-temporary/chap1/_revision-1796235187647-795168765",
-                "pages": 1,
-                "images": [
-                    "1.webp"
-                ]
-            }
-        ],
-        "cover": ""
     }
 }
