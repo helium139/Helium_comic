@@ -139,7 +139,7 @@ export class CommunityRoom {
             }
             socket.serializeAttachment({sender, name, avatar, badge, lastAuth: now,
                 validUntil: Math.min(payload.exp * 1000, now + expires)});
-            this.send(socket, {type: 'authenticated'});
+            this.send(socket, {type: 'authenticated', sender});
         } catch { this.send(socket, {type: 'error', message: notices.auth}); }
     }
 

@@ -7,28 +7,57 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com; style-src 'self'; img-src 'self' https://lh3.googleusercontent.com; connect-src 'self' https://*.googleapis.com wss://helium-cms.mylengoctra06.workers.dev; frame-src https://helium-team-d7f80.firebaseapp.com; base-uri 'none'; form-action 'none'">
   <title>Live Chat · HeliumTG</title>
   <link rel="icon" href="/assets/images/helium_logo.webp">
-  <link rel="stylesheet" href="/assets/css/community-chat.css?v=20261202a">
+  <link rel="stylesheet" href="/assets/css/community-chat.css?v=20261202b">
 </head>
 <body class="community-page">
-  <main class="community-chat" data-community="room" aria-labelledby="chat-title">
-    <header>
-      <a href="/"><img src="/assets/images/helium_logo.webp" width="32" height="32" alt=""> HeliumTG</a>
-      <h1 id="chat-title">Live Chat</h1>
-      <span data-chat-status role="status">Chat chưa mở.</span>
-    </header>
-    <ol data-chat-feed aria-label="Tin nhắn cộng đồng" tabindex="0"></ol>
-    <p data-chat-empty hidden>Chưa có tin nhắn nào. Hãy bắt đầu cuộc trò chuyện!</p>
-    <button type="button" data-chat-latest hidden>Tin nhắn mới</button>
-    <p data-chat-login hidden>Bạn cần <a href="/login/?next=%2Fchat%2F">đăng nhập</a> để gửi tin nhắn.</p>
-    <form data-chat-form hidden>
-      <label for="message">Tin nhắn</label>
-      <div class="community-compose">
-        <textarea id="message" rows="2" required></textarea>
-        <button type="submit" disabled>Gửi</button>
+  <main class="community-chat community-room" data-community="room" aria-labelledby="chat-title">
+    <header class="community-header">
+      <div class="community-brand">
+        <img src="/assets/images/helium_logo.webp" width="36" height="36" alt="HeliumTG">
+        <div>
+          <h1 id="chat-title">HeliumTG Live Chat</h1>
+          <span data-chat-status data-state="connecting" role="status">Chat chưa mở.</span>
+        </div>
       </div>
-      <p data-chat-feedback role="status"></p>
+      <a class="community-home" href="/" aria-label="Quay lại trang chủ">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg>
+        <span>Trang chủ</span>
+      </a>
+    </header>
+    <section class="community-feed" aria-label="Khu vực tin nhắn">
+      <ol data-chat-feed aria-label="Tin nhắn cộng đồng" tabindex="0"></ol>
+      <p data-chat-empty hidden>Chưa có tin nhắn nào. Hãy bắt đầu cuộc trò chuyện!</p>
+      <button class="community-latest" type="button" data-chat-latest hidden>Tin nhắn mới</button>
+    </section>
+    <p class="community-login" data-chat-login hidden>Bạn cần <a href="/login/?next=%2Fchat%2F">đăng nhập</a> để gửi tin nhắn.</p>
+    <form class="community-composer" data-chat-form hidden>
+      <label class="community-sr-only" for="message">Tin nhắn</label>
+      <div class="community-compose">
+        <textarea id="message" rows="1" placeholder="Nhập tin nhắn..." enterkeyhint="send" required></textarea>
+        <details class="community-emoji-picker">
+          <summary aria-label="Chọn emoji" title="Chọn emoji">☺</summary>
+          <div class="community-emoji-list" aria-label="Emoji">
+            <button type="button" data-chat-emoji="😀" aria-label="😀">😀</button>
+            <button type="button" data-chat-emoji="😂" aria-label="😂">😂</button>
+            <button type="button" data-chat-emoji="🥰" aria-label="🥰">🥰</button>
+            <button type="button" data-chat-emoji="❤️" aria-label="❤️">❤️</button>
+            <button type="button" data-chat-emoji="👍" aria-label="👍">👍</button>
+            <button type="button" data-chat-emoji="🎉" aria-label="🎉">🎉</button>
+            <button type="button" data-chat-emoji="😊" aria-label="😊">😊</button>
+            <button type="button" data-chat-emoji="👋" aria-label="👋">👋</button>
+          </div>
+        </details>
+        <button class="community-send" type="submit" aria-label="Gửi tin nhắn" title="Gửi tin nhắn" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m22 2-7 20-4-9-9-4Zm0 0L11 13"/></svg>
+        </button>
+      </div>
+      <div class="community-compose-meta">
+        <p data-chat-feedback role="status"></p>
+        <span data-chat-count>0/300</span>
+      </div>
+      <p class="community-guideline">Trò chuyện văn minh và tôn trọng mọi người.</p>
     </form>
   </main>
-  <script type="module" src="/assets/js/community-chat.mjs?v=20261202a"></script>
+  <script type="module" src="/assets/js/community-chat.mjs?v=20261202b"></script>
 </body>
 </html>
