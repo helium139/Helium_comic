@@ -220,3 +220,16 @@ subject to included allowance consumption and actual account usage.
   exact timeout operation, object-level partial state, and cleanup remain
   pending. Disable the website chatbox only after upload verification, per the
   owner's separate request; no chatbox change has been deployed.
+- The owner could not recover the upload response URL from Network and could
+  not provide an R2 prefix listing. No retry was performed.
+- Diagnostic follow-up commit `673c0598` adds only fixed `timeoutOperation`
+  labels to timeout logs and passes the existing R2 timeout setting into both
+  new-chapter promotion branches; production defaults remain 30 seconds.
+  Worker authorization suite: 43/43 passed. Wrangler 4.170.0 dry-run passed.
+- The owner approved this diagnostic release. Active version is now
+  `60e65260-80fc-462d-b5b3-c4f5467749dc` at 100% traffic. `/status` returns
+  HTTP 200; version details confirm the production R2 URL, `BUCKET` binding,
+  `CHAT_ROOM`, and `CHAT_ENABLED=true` remain intact.
+- A further save attempt still requires the owner's confirmation. The current
+  UI may re-upload the selected file on retry; avoid another attempt until
+  object-level state and the intended retry path are agreed.
