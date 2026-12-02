@@ -76,9 +76,11 @@ test('real local WebSockets share history, verify Firebase signatures, moderate,
     assert.match((await event(anon,'error')).message,/đăng nhập/);
     const userJWT=await token('fixture-reader','user');
     reader.send({type:'auth',token:userJWT});
-    await event(reader,'authenticated');
+    const authenticated=await event(reader,'authenticated');
+    assert.equal(typeof authenticated.sender,'string');
     reader.send(message);
     const {message:posted}=await event(preview,'message');
+    assert.equal(posted.sender,authenticated.sender);
     assert.equal(posted.name,'Fixture Reader');
     assert.equal(posted.text,message.text);
     assert.equal(posted.badge,null);

@@ -48,6 +48,56 @@ activated redeployment reused the same migration and did not create another name
 - Homepage HTML retains its existing `al5sm.com/tag.min.js` ad loader
 - Homepage and dedicated-page frontend assets deployed successfully
 
+## P0 frontend activation history
+
+- The original frontend gate `COMMUNITY_ENABLED=false` hid the homepage panel
+  and prevented client initialization while the Worker kill switch remained
+  `CHAT_ENABLED=true`.
+- PR #24 (`5335621876f15dcbd0b0796bb5a7994a83fcb7e7`) enabled the frontend,
+  added the empty-feed state, and allowed anonymous read-only access.
+- Chrome's 10-minute cache could continue loading the old stable module URLs.
+  PR #25 (`84e65f271883aed6d8f34ed626e7edff8cf55ae4`) added versioned asset
+  URLs. Pages deployment run [46886076675](https://github.com/helium139/Helium_comic/actions/runs/46886076675)
+  succeeded; the ledger deploy was skipped and the Worker version did not
+  change.
+- On 2026-12-02 the owner confirmed real production message sending is accepted.
+  No fake public messages were sent during later UI checks.
+
+## Live Chat UI/UX refinement — review pending
+
+- Branch: `feat/live-chat-ui-polish`, based on latest `origin/main`.
+- Compact 30px avatars, metadata-once grouping for consecutive matching sender
+  hashes within two minutes, bounded scrolling preview, responsive full-height
+  room layout, empty/offline/reconnecting states, emoji insertion, and a
+  300-character counter were added. The rolling 30-message window and message
+  ordering remain unchanged.
+- Replaced message-level Report buttons with a keyboard/touch-accessible
+  overflow disclosure containing “Báo cáo tin nhắn”. The homepage preview has
+  no report controls. Reporting remains the existing authenticated WebSocket
+  action.
+- To hide report actions on the authenticated user's own messages, the existing
+  `authenticated` WebSocket event now returns that socket's existing
+  pseudonymous sender hash. It does not expose a Firebase UID or change message
+  identity/order. This is the only Worker code change and is a functional
+  dependency of the UI; there are no Durable Object, binding, migration,
+  storage, D1, R2, or resource changes.
+- Frontend asset URLs use `?v=20261202b` to avoid the previous stale-cache
+  issue.
+- Local chat regression tests: 6/6 pass. The Miniflare/WebSocket integration
+  test is optional and was skipped because `HELIUM_WRANGLER_MODULES` is not
+  configured in this worktree.
+- Local browser preview with an intercepted fixture WebSocket verified three
+  rendered rows with one grouped continuation, hidden own-message reporting,
+  accessible report action and success feedback, empty/valid/over-limit
+  composer states, and a mobile composer aligned to the viewport bottom. The
+  local homepage preview appeared after Admin's Picks with no report controls
+  or composer. No ad requests were observed on the local `/chat/` preview.
+- Desktop (1280×800) and mobile (390×844) screenshots were captured from the
+  local fixture preview only. This branch has not been deployed; production
+  WebSocket/reporting, ad-network behavior, and post-deploy screenshots remain
+  pending release approval and live verification. Do not request owner
+  acceptance until those checks pass.
+
 ## Rollback
 
 Set `CHAT_ENABLED=false` in the canonical Worker configuration and redeploy
@@ -64,7 +114,7 @@ subject to included allowance consumption and actual account usage.
 
 ## Owner acceptance pending
 
-- Confirm real authenticated sending and realtime homepage/dedicated-page propagation.
+- Reconfirm realtime homepage/dedicated-page propagation after the UI release.
 - Confirm CMS moderation with an authorized Global Admin session.
 - Confirm automatic Team Leader avatar fallback when a real assigned leader exists.
 - Confirm ad-free network behavior in Chrome DevTools on `/chat/`.

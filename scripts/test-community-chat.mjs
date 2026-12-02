@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {DatabaseSync} from 'node:sqlite';
-import {updateChatWindow, wantsChatSend} from '../assets/js/community-chat.mjs';
+import {areChatMessagesGrouped, updateChatWindow, wantsChatSend} from '../assets/js/community-chat.mjs';
 import {CommunityRoom, chatText, nextMessageWindow} from '../worker/community/room.mjs';
 import {communityGateway} from '../worker/community/gateway.mjs';
 
@@ -12,6 +12,15 @@ test('shared rolling window deduplicates replay and keeps newest 30 in order', (
     assert.equal(rows[0].id, '2');
     assert.deepEqual(updateChatWindow(rows, {type:'history', messages:[...rows].reverse().concat(rows[15])}), rows);
     assert.equal(updateChatWindow(rows, {type:'delete', id:'20'}).length, 29);
+});
+
+test('message grouping uses stable sender identity and a two-minute window', () => {
+    const first = {sender:'hashed-sender', at:1000};
+    assert.equal(areChatMessagesGrouped(first, {sender:first.sender, at:121000}), true);
+    assert.equal(areChatMessagesGrouped(first, {sender:'other-sender', at:2000}), false);
+    assert.equal(areChatMessagesGrouped(first, {sender:first.sender, at:121001}), false);
+    assert.equal(areChatMessagesGrouped(first, {sender:first.sender, at:999}), false);
+    assert.equal(areChatMessagesGrouped(first, {at:2000}), false);
 });
 
 test('input limits preserve Unicode and do not send during Vietnamese IME composition', () => {
@@ -45,6 +54,33 @@ function socket(attachment = {lastAuth:0}) {
         deserializeAttachment(){return attachment;},
     };
 }
+
+test('authenticated chat events identify the current pseudonymous sender', async t => {
+    const db = new DatabaseSync(':memory:');
+    t.after(() => db.close());
+    const sql = {exec(query,...args){
+        if (query.startsWith('CREATE TABLE')) {db.exec(query);return;}
+        const rows=db.prepare(query).all(...args);
+        return {toArray:()=>rows,one:()=>rows[0]};
+    }};
+    const client = socket();
+    const state = {getWebSockets:()=>[client],storage:{sql,async getAlarm(){return 1;}}};
+    const room = new CommunityRoom(state,{FIREBASE_WEB_API_KEY:'fixture'},{
+        verifyToken:async()=>({uid:'fixture-user',role:'user'}),
+        fetchImpl:async()=>Response.json({users:[{localId:'fixture-user',validSince:'1'}]}),
+    });
+    const now = Math.floor(Date.now()/1000);
+    const payload = Buffer.from(JSON.stringify({sub:'fixture-user',auth_time:now,exp:now+300})).toString('base64url');
+    const token = `e30.${payload}.fixture`;
+    await room.webSocketMessage(client,JSON.stringify({type:'auth',token}));
+    const authenticated = client.events.find(event=>event.type==='authenticated');
+    assert.equal(typeof authenticated.sender,'string');
+    assert.notEqual(authenticated.sender,'fixture-user');
+    await room.webSocketMessage(client,JSON.stringify({
+        type:'message',text:'fixture message',nonce:crypto.randomUUID(),
+    }));
+    assert.equal(client.events.find(event=>event.type==='message').message.sender,authenticated.sender);
+});
 
 test('durable storage enforces sender gates across reconnects and broadcasts deletion', async t => {
     const db = new DatabaseSync(':memory:');
