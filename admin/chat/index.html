@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản lý Live Chat · HeliumTG</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <main class="content">
+    <a href="/admin/">Về CMS</a>
+    <h1>Quản lý Live Chat</h1>
+    <p id="chat-admin-status" role="status">Chat chưa mở.</p>
+    <section id="chat-admin-controls" hidden>
+      <button id="chat-admin-refresh">Tải lại</button>
+      <h2>Tin nhắn gần đây</h2>
+      <ol id="chat-admin-messages"></ol>
+      <h2>Tài khoản đang bị hạn chế</h2>
+      <ul id="chat-admin-restrictions"></ul>
+      <h2>Nhật ký kiểm duyệt</h2>
+      <ol id="chat-admin-audit"></ol>
+    </section>
+  </main>
+  <script type="module" src="/admin/chat-moderation.mjs"></script>
+</body>
+</html>

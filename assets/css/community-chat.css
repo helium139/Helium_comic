@@ -1,0 +1,34 @@
+[data-community][hidden], [data-community] [hidden] { display: none; }
+.community-page { margin: 0; background: #100e19; color: #f4efff; font: 16px system-ui, sans-serif; }
+.community-chat {
+    background: #191526;
+    color: #f4efff;
+    border: 1px solid #39314c;
+    border-radius: .85rem;
+    padding: .8rem 1rem;
+    margin: 1rem auto;
+    width: min(68rem, calc(100% - 2rem));
+    box-sizing: border-box;
+}
+.community-chat header { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.community-chat h1, .community-chat h2 { margin: 0; }
+.community-chat a { color: #ffda7e; }
+.community-chat header a { display: inline-flex; gap: .3rem; align-items: center; }
+[data-chat-status] { margin-inline-start: auto; font-size: .85rem; color: #d3c4e7; }
+[data-chat-status][data-online="true"]::before { content: '● '; color: #7ee6ad; }
+[data-chat-feed] { height: 13rem; overflow: auto; margin: .6rem 0; padding: 0; list-style: none; overflow-anchor: none; }
+[data-chat-feed] li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: .6rem; padding: .4rem 0; }
+[data-chat-feed] img { width: 2rem; height: 2rem; object-fit: cover; border-radius: 50%; }
+[data-chat-feed] time, .community-badge { margin-inline-start: .45rem; color: #d3c4e7; font-size: .75rem; }
+[data-chat-feed] p { margin: .15rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.community-chat button, .community-compose textarea {
+    font: inherit; color: inherit; background: #29223c; border: 1px solid #6b5b84; border-radius: .4rem; padding: .4rem .6rem;
+}
+.community-chat button:disabled { opacity: .6; }
+.community-chat button:not(:disabled) { cursor: pointer; }
+.community-chat [data-chat-latest] { margin-bottom: .35rem; }
+.community-page .community-chat { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; height: 100dvh; max-height: 100dvh; margin-block: 0; border-radius: 0; }
+.community-page [data-chat-feed] { height: auto; min-height: 0; }
+.community-compose { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
+.community-compose textarea { resize: none; }
+[data-chat-feedback] { margin: .3rem 0 0; min-height: 1.4em; }
