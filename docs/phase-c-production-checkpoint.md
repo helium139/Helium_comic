@@ -238,4 +238,5 @@ subject to included allowance consumption and actual account usage.
   was sent; no POST result or image URL was verified. Tail is stopped. Do not
   retry or clean up without fresh owner approval and a known object key. Leave
   chatbox changes pending until an actual upload and its public image URL are
-  verified.
+  verified. A read-only production GET `/mangas` returned HTTP 200 and still
+  showed an empty `chapters` array for `system-test-temporary`.
