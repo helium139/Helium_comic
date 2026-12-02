@@ -45,6 +45,25 @@ test('gateway rejects closed features, foreign origins, and anonymous moderation
     assert.equal((await communityGateway(request('https://heliumtg.com','moderation'), env)).status,401);
 });
 
+test('disabled community chat hides its UI without opening a socket', async () => {
+    const root = {hidden:false, dataset:{community:'room'}};
+    const previousDocument = globalThis.document;
+    const previousWebSocket = globalThis.WebSocket;
+    let socketAttempts = 0;
+    globalThis.document = {querySelector:selector => selector === '[data-community]' ? root : null};
+    globalThis.WebSocket = class { constructor() { socketAttempts++; } };
+    try {
+        await import('../assets/js/community-chat.mjs?disabled-check');
+        assert.equal(root.hidden, true);
+        assert.equal(socketAttempts, 0);
+    } finally {
+        if (previousDocument === undefined) delete globalThis.document;
+        else globalThis.document = previousDocument;
+        if (previousWebSocket === undefined) delete globalThis.WebSocket;
+        else globalThis.WebSocket = previousWebSocket;
+    }
+});
+
 function socket(attachment = {lastAuth:0}) {
     return {
         events:[], closed:false,
