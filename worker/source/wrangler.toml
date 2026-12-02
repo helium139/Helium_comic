@@ -3,7 +3,7 @@ compatibility_date = "2026-10-19"
 compatibility_flags = ["nodejs_compat"]
 
 [vars]
-CHAT_ENABLED = "false"
+CHAT_ENABLED = "true"
 FIREBASE_WEB_API_KEY = "AIzaSyBAXG1_rRHKkn9jP4IIIMzTbZmttTuzr1g"
 CHAT_HISTORY_LIMIT = "1500"
 CHAT_CONNECTION_LIMIT = "250"
