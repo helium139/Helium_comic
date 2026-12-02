@@ -51,9 +51,11 @@ function messageNode(message, report) {
 async function mount(root) {
     const preview = root.dataset.community === 'preview';
     const feed = root.querySelector('[data-chat-feed]');
+    const empty = root.querySelector('[data-chat-empty]');
     const indicator = root.querySelector('[data-chat-status]');
     const latest = root.querySelector('[data-chat-latest]');
     const form = root.querySelector('[data-chat-form]');
+    const loginPrompt = root.querySelector('[data-chat-login]');
     const feedback = root.querySelector('[data-chat-feedback]');
     const input = form?.querySelector('textarea');
     const submit = form?.querySelector('button');
@@ -62,8 +64,8 @@ async function mount(root) {
     const login = '/login/?next=%2Fchat%2F';
     const join = root.querySelector('[data-chat-join]');
     if (join) join.addEventListener('click', () => { join.href = auth.currentUser ? '/chat/' : login; });
-    if (!preview && !auth.currentUser) { location.replace(login); return; }
-    if (form) form.hidden = false;
+    if (form) form.hidden = !auth.currentUser;
+    if (loginPrompt) loginPrompt.hidden = Boolean(auth.currentUser);
     root.hidden = false;
 
     let messages = [], socket, timer, retries = 0, visible = !preview, authenticatedAt = 0, pending, authPending = false;
@@ -75,6 +77,7 @@ async function mount(root) {
         const anchor = [...feed.children].find(item => item.offsetTop + item.offsetHeight > feed.scrollTop + feed.offsetTop);
         const offset = anchor?.getBoundingClientRect().top;
         messages = updateChatWindow(messages, event);
+        if (empty) empty.hidden = messages.length > 0;
         const kept = new Set(messages.map(message => message.id));
         for (const item of [...feed.children]) if (!kept.has(item.dataset.messageId)) item.remove();
         const shown = new Map([...feed.children].map(item => [item.dataset.messageId, item]));
@@ -161,13 +164,14 @@ async function mount(root) {
     });
     document.addEventListener('visibilitychange', visibility);
     if (!preview) {
-        let currentUid = auth.currentUser.uid;
+        let currentUid = auth.currentUser?.uid ?? null;
         onAuthStateChanged(auth, user => {
-            if (!user) { location.replace(login); return; }
-            if (user.uid === currentUid) return;
-            currentUid = user.uid;
+            if ((user?.uid ?? null) === currentUid) return;
+            currentUid = user?.uid ?? null;
+            if (form) form.hidden = !user;
+            if (loginPrompt) loginPrompt.hidden = Boolean(user);
             socket?.close(); socket = null; authPending = false; authenticatedAt = 0; pending = null;
-            submit.disabled = true;
+            if (submit) submit.disabled = true;
             visibility();
         });
     }

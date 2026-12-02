@@ -27,7 +27,7 @@
 .community-chat button:disabled { opacity: .6; }
 .community-chat button:not(:disabled) { cursor: pointer; }
 .community-chat [data-chat-latest] { margin-bottom: .35rem; }
-.community-page .community-chat { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; height: 100dvh; max-height: 100dvh; margin-block: 0; border-radius: 0; }
+.community-page .community-chat { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto; height: 100dvh; max-height: 100dvh; margin-block: 0; border-radius: 0; }
 .community-page [data-chat-feed] { height: auto; min-height: 0; }
 .community-compose { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
 .community-compose textarea { resize: none; }
