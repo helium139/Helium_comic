@@ -27,7 +27,7 @@ test('shared cards retain routes, badges and safe empty-chapter rendering', () =
     assert.match(html, /href="\/manga\/example\/"/);
     assert.match(html, /comic-end-badge/);
     assert.match(html, /&lt;unsafe&gt;/);
-    assert.match(html, /Chưa có chapter/);
+    assert.match(html, /Chưa có chương/);
     assert.doesNotMatch(html, /javascript:/);
 });
 test('real catalogue counts derive from existing stable assignments', async () => {

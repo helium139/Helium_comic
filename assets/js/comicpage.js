@@ -207,7 +207,7 @@ async function toggleFollow(){
     }
 }
 
-    fetch("/assets/data/data.json")
+    fetch("/assets/data/data.json", {cache:"no-store"})
 .then(res => res.json())
 .then(data => {
 
@@ -374,16 +374,19 @@ document.querySelector(
 
 ).href = location.href;
 
-    const firstChapter = manga.chapters[0];
-
-document
-.getElementById("read-first-btn")
-.onclick = () => {
-
-    location.href =
-    chapterUrl(mangaId, firstChapter.id);
-
-};
+    const chapters = Array.isArray(manga.chapters) ? manga.chapters : [];
+    const firstChapter = chapters[0];
+    const readFirst = document.getElementById("read-first-btn");
+    if (firstChapter) {
+        readFirst.hidden = false;
+        readFirst.disabled = false;
+        readFirst.onclick = () => { location.href = chapterUrl(mangaId, firstChapter.id); };
+    } else {
+        readFirst.hidden = true;
+        readFirst.disabled = true;
+        readFirst.removeAttribute("href");
+        readFirst.onclick = null;
+    }
 
     document.getElementById(
         "comic-title"
@@ -432,7 +435,7 @@ const tagsContainer =
         "comic-tags"
     );
 
-    manga.tags.forEach(tag => {
+    (Array.isArray(manga.tags) ? manga.tags : []).forEach(tag => {
 
     tagsContainer.innerHTML += `
         <span class="tag">
@@ -447,18 +450,23 @@ const chapterContainer =
         "chapters-list"
     );
 
-    manga.chapters.forEach(chap => {
+    if (!chapters.length) {
+        chapterContainer.innerHTML = '<p class="chapter-empty">Chưa có chương nào. Vui lòng quay lại sau để đọc chương mới nhất.</p>';
+    } else chapters.forEach(chap => {
+        if (!chap || chap.id === undefined || chap.id === null) return;
+        const validDate = typeof chap.createAt === "string" && Number.isFinite(Date.parse(chap.createAt))
+            ? chap.createAt.split("T")[0] : "Chưa cập nhật";
 
     chapterContainer.innerHTML += `
         <div class="chapter-item">
 
             <a href="
                 ${chapterUrl(mangaId, chap.id)}">
-                ${chap.title}
+                ${chap.title || "Chương " + chap.id}
             </a>
 
             <span class="chapter-date">
-                ${chap.createAt.split("T")[0]}
+                ${validDate}
             </span>
 
         </div>

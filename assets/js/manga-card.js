@@ -29,8 +29,10 @@ export function rawBadge(manga) {
 
 // The homepage card is shared with team listings, including its existing CSS classes.
 export function renderMangaCard(slug, manga, now = Date.now()) {
-    const chapter = manga.chapters?.at(-1);
-    const age = now - Date.parse(chapter?.createAt);
+    const chapters = Array.isArray(manga.chapters) ? manga.chapters : [];
+    const chapter = chapters.at(-1);
+    const timestamp = chapter?.createAt ? Date.parse(chapter.createAt) : NaN;
+    const age = Number.isFinite(timestamp) ? now - timestamp : NaN;
     return `<a href="${escapeHTML(mangaUrl(slug))}" class="comic-item">
         <div class="comic-poster">
             ${rawBadge(manga)}
@@ -39,6 +41,6 @@ export function renderMangaCard(slug, manga, now = Date.now()) {
             <img src="${escapeHTML(imageURL(manga.cover))}" alt="${escapeHTML(manga.title)}" loading="lazy" decoding="async">
         </div>
         <div class="comic-info"><h3 class="comic-name">${escapeHTML(manga.title)}</h3>
-        <span class="comic-chapter">${escapeHTML(chapter?.title || "Chưa có chapter")}</span></div>
+        <span class="comic-chapter">${escapeHTML(chapter?.title || "Chưa có chương")}</span></div>
     </a>`;
 }

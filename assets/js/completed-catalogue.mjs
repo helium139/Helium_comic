@@ -3,7 +3,8 @@ export function completedEntries(catalogue, stats = [], search = '', sort = 'hot
     const views = new Map(stats.filter(entry => Number.isSafeInteger(entry.views) && entry.views >= 0)
         .map(entry => [entry.id, entry.views]));
     const needle = search.trim().toLocaleLowerCase('vi');
-    const updated = manga => Math.max(0, ...(manga.chapters || []).map(chapter => Date.parse(chapter.createAt) || 0));
+    const updated = manga => Math.max(0, ...(Array.isArray(manga.chapters) ? manga.chapters : [])
+        .map(chapter => Date.parse(chapter?.createAt) || 0));
     return Object.entries(catalogue)
         .filter(([, manga]) => manga.status === 'Completed')
         .filter(([, manga]) => !needle || String(manga.title || '').toLocaleLowerCase('vi').includes(needle))

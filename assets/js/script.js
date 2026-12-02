@@ -74,7 +74,7 @@ function checkViewMore(){
 
 }
 
-fetch("/assets/data/data.json")
+fetch("/assets/data/data.json", {cache:"no-store"})
   .then(res => res.json())
   .then(data => {
 
@@ -86,15 +86,13 @@ fetch("/assets/data/data.json")
 
     mangas.sort(([,a],[,b]) => {
 
-        const aLast =
-            a.chapters[a.chapters.length - 1];
-
-        const bLast =
-            b.chapters[b.chapters.length - 1];
-
-
-        return new Date(bLast.createAt)
-            - new Date(aLast.createAt);
+        const aChapters = Array.isArray(a.chapters) ? a.chapters : [];
+        const bChapters = Array.isArray(b.chapters) ? b.chapters : [];
+        const aLast = aChapters.at(-1);
+        const bLast = bChapters.at(-1);
+        const aTime = Date.parse(aLast?.createAt) || 0;
+        const bTime = Date.parse(bLast?.createAt) || 0;
+        return bTime - aTime;
 
     });
 

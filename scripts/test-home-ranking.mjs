@@ -65,7 +65,7 @@ test('cover failures use existing logo fallback without an error loop', () => {
 });
 test('homepage reuses loaded catalogue, catches ranking failures and scopes styles', async () => {
     const source = await read('assets/js/script.js');
-    assert.equal((source.match(/fetch\("\/assets\/data\/data.json"\)/g) || []).length, 1);
+    assert.equal((source.match(/fetch\("\/assets\/data\/data.json"(?:,\s*\{cache:"no-store"\})?\)/g) || []).length, 1);
     assert.match(await read('assets/js/popularity.js'), /statsURL\("ranking"\)/);
     assert.match(source, /Chưa thể tải bảng xếp hạng/);
     const css = await read('assets/css/home-ranking.css');

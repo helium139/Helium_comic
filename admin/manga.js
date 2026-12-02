@@ -265,7 +265,7 @@ function renderMangas(keyword=searchInput.value){
 
             <small>
 
-            ${manga.chapters.length}
+            ${(Array.isArray(manga.chapters) ? manga.chapters : []).length}
 
             Chapters
 

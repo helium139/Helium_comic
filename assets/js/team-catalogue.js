@@ -4,7 +4,8 @@ export function teamManga(catalogue, teamId) {
 }
 
 export function getUpdateTime(manga) {
-    return Math.max(0, ...(manga.chapters || []).map(chapter => Date.parse(chapter.createAt) || 0));
+    return Math.max(0, ...(Array.isArray(manga.chapters) ? manga.chapters : [])
+        .map(chapter => Date.parse(chapter?.createAt) || 0));
 }
 
 export function sortTeamManga(entries) {

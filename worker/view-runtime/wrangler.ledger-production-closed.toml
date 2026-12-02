@@ -39,4 +39,3 @@ namespace_id = "2026120101"
 [ratelimits.simple]
 limit = 60
 period = 60
-
