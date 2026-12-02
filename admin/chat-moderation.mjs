@@ -1,4 +1,4 @@
-import {COMMUNITY_ENABLED, COMMUNITY_ORIGIN} from '../assets/js/community-config.mjs?v=20261202a';
+import {COMMUNITY_ENABLED, COMMUNITY_ORIGIN} from '../assets/js/community-config.mjs?v=20261202c';
 import {requireStaff} from '../assets/js/adminGuard.js';
 import {auth} from '../assets/js/firebase-session.js';
 
