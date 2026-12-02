@@ -1,4 +1,4 @@
-import {COMMUNITY_ENABLED, COMMUNITY_ORIGIN} from './community-config.mjs';
+import {COMMUNITY_ENABLED, COMMUNITY_ORIGIN} from './community-config.mjs?v=20261202a';
 
 const maximum = 30;
 const refreshAfter = 4 * 60 * 1000;
@@ -186,7 +186,7 @@ if (typeof document !== 'undefined') {
     if (root && COMMUNITY_ENABLED) {
         if (root.dataset.community === 'preview') {
             const style = document.createElement('link');
-            style.rel = 'stylesheet'; style.href = '/assets/css/community-chat.css'; document.head.append(style);
+            style.rel = 'stylesheet'; style.href = '/assets/css/community-chat.css?v=20261202a'; document.head.append(style);
         }
         void mount(root).catch(() => { root.querySelector('[data-chat-status]').textContent = 'Chat chưa sẵn sàng.'; });
     }

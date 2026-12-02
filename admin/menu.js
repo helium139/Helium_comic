@@ -38,7 +38,7 @@ document.querySelectorAll(".sidebar a").forEach(link => {
 // Navigation visibility only; report callables and report-page guard enforce admin access.
 const adminOnlyLinks = document.querySelectorAll('[data-admin-report-link], [data-admin-team-link], [data-admin-chat-link]');
 if (adminOnlyLinks.length) {
-    Promise.all([import('../assets/js/firebase-session.js'), import('../assets/js/community-config.mjs')]).then(([{auth, onAuthStateChanged}, {COMMUNITY_ENABLED}]) => {
+    Promise.all([import('../assets/js/firebase-session.js'), import('../assets/js/community-config.mjs?v=20261202a')]).then(([{auth, onAuthStateChanged}, {COMMUNITY_ENABLED}]) => {
         onAuthStateChanged(auth, async user => {
             for (const link of adminOnlyLinks) link.hidden = true;
             if (!user) return;
