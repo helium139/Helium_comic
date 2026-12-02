@@ -12,6 +12,7 @@ function bounded(operation, timeoutMs, label) {
             timer = setTimeout(() => {
                 const error = new Error(`${label} timed out`);
                 error.name = 'TimeoutError';
+                error.timeoutOperation = label;
                 reject(error);
             }, timeoutMs);
         })

@@ -43,6 +43,7 @@ function bounded(operation, timeoutMs, label) {
             timer = setTimeout(() => {
                 const error = new Error(`${label} timed out`);
                 error.name = 'TimeoutError';
+                error.timeoutOperation = label;
                 reject(error);
             }, timeoutMs);
         })
@@ -624,7 +625,7 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
                         fail(400, 'Invalid chapter folder');
                     }
                     await promoteChapterPages(env.BUCKET, root, names, {
-                        committed: true, destinationFolder
+                        committed: true, destinationFolder, timeoutMs: r2TimeoutMs
                     });
                     try {
                         await cleanupChapterSources(env.BUCKET, root, names, result.data, base, destinationFolder);
@@ -646,7 +647,7 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
                 chapterCleanup = { folder: root, names: [...chapter.images], revision: true };
                 const sourceFolders = chapter.images.map(() => root);
                 chapter.images = await promoteChapterPages(env.BUCKET, root, chapter.images, {
-                    sourceFolders, destinationFolder
+                    sourceFolders, destinationFolder, timeoutMs: r2TimeoutMs
                 });
                 manga.chapters.push(chapter);
                 manga.chapters.sort((a, b) => a.id - b.id);
@@ -735,7 +736,10 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
             } catch (error) {
                 if (error instanceof HttpError) return json({ success: false, error: error.message, message: error.message }, error.status);
                 if (error?.name === 'TimeoutError') {
-                    log({ route: path, operation: "request", outcome: "timeout" });
+                    log({
+                        route: path, operation: "request", outcome: "timeout",
+                        timeoutOperation: error.timeoutOperation || "unlabeled"
+                    });
                     return json({
                         success: false,
                         error: "Image storage timed out",

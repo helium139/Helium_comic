@@ -384,6 +384,26 @@ test('GitHub request timeout returns a controlled response instead of leaving ed
     assert.ok(h.logs.some(entry => entry.service === 'github' && entry.outcome === 'timeout'));
 });
 
+test('new chapter timeout logs its fixed operation label without committing catalogue data', { timeout: 5000 }, async () => {
+    const h = harness({ r2TimeoutMs: 20 });
+    const uploadResponse = await h.call('/upload', upload('own/chap1'), leader);
+    const uploaded = await uploadResponse.json();
+    const get = h.BUCKET.get.bind(h.BUCKET);
+    h.BUCKET.get = key => key === uploaded.key ? new Promise(() => {}) : get(key);
+    const response = await h.call('/new-chapter', {
+        manga: 'own', chapterNumber: 1, title: 'Ch 1', imageCount: 1,
+        images: [uploaded.key.split('/').pop()]
+    }, leader);
+
+    assert.equal(response.status, 503);
+    const timeout = h.logs.find(entry => entry.route === '/new-chapter' && entry.outcome === 'timeout');
+    assert.equal(timeout.timeoutOperation, 'R2 image read');
+    assert.equal(h.commits.length, 0);
+    assert.equal(h.catalogue().own.chapters.some(chapter => chapter.id === 1), false);
+    assert.equal(h.objects.has(uploaded.key), true);
+    assert.doesNotMatch(JSON.stringify(h.logs), /PRIVATE_SECRET|PRIVATE_GITHUB_ERROR/);
+});
+
 test('chapter edit lock read timeout returns a controlled response', { timeout: 5000 }, async () => {
     const h = harness({ r2TimeoutMs: 20 });
     await setCurrentChapterImages(h, ['webp']);
