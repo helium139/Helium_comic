@@ -587,6 +587,21 @@ test('team avatar upload is admin-only and stores an authorized public R2 key', 
     assert.equal(response.status,403);
 });
 
+test('chapter and avatar uploads fail before R2 writes when the public URL is missing', async () => {
+    for (const [form, jwt] of [
+        [upload('own/chap1'), leader],
+        [upload(undefined, 'avatar.jpg', { kind: 'team-avatar', teamId: 'other-team' }), admin]
+    ]) {
+        const h = harness();
+        delete h.env.R2_PUBLIC_URL;
+        const response = await h.call('/upload', form, jwt);
+        assert.equal(response.status, 503);
+        assert.equal((await response.json()).message, 'Image storage is not configured');
+        assert.equal(h.r2Calls.put, 0);
+        assert.equal(h.objects.size, 0);
+    }
+});
+
 test('uploads reject traversal, arbitrary keys, unexpected prefixes and cross-team writes', async () => {
     const folders = ['../other', './own', '/own', 'own/', 'own//chap1', 'own/../other', 'own\\..\\other',
         'own/%2e%2e', 'own/chap%31', '%6fwn/chap1', 'own/chap01', 'own/chap1/extra', 'staging/manga-covers/forged'];

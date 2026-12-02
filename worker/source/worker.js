@@ -238,6 +238,9 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
     }
 
     function publicBase(env) {
+        if (typeof env.R2_PUBLIC_URL !== "string" || !env.R2_PUBLIC_URL.trim()) {
+            fail(503, "Image storage is not configured");
+        }
         const value = env.R2_PUBLIC_URL.replace(/\/+$/, "");
         if (new URL(value).protocol !== "https:") throw new Error("Invalid R2 public URL configuration");
         return value;
@@ -272,9 +275,10 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
             const formats={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/avif':'avif'};
             const extension=formats[contentType];
             if(!extension)fail(400,"Invalid team avatar type");
+            const base = publicBase(env);
             const key=`teams/${teamId}/avatar-${crypto.randomUUID()}.${extension}`;
             await env.BUCKET.put(key,file.stream(),{httpMetadata:{contentType}});
-            return {success:true,key,url:`${publicBase(env)}/${key}`};
+            return {success:true,key,url:`${base}/${key}`};
         }
         if (form.get("kind") === "new-manga-cover") {
             if (["folder", "filename", "key", "destination", "manga"].some(key => form.has(key))) {
@@ -298,6 +302,7 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
         if (chapterId !== null && actualExtension.replace('jpeg', 'jpg') !== extension) fail(400, "Image extension does not match bytes");
         const manga = await getMangaOwnership(env, slug);
         authorizeManga(actor, { [slug]: manga }, slug, teams);
+        const base = publicBase(env);
         // Never overwrite a live page/cover before a separate catalogue save succeeds.
         const stem = chapterId === null ? 'cover' : filename.split(/[.-]/)[0];
         const key = `${folder}/${stem}-${crypto.randomUUID()}.${extension}`;
@@ -307,7 +312,7 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
                 customMetadata: { owner: actor.uid, createdAt: String(Date.now()) }
             } : {})
         });
-        return { success: true, key, url: `${publicBase(env)}/${key}` };
+        return { success: true, key, url: `${base}/${key}` };
     }
 
     async function newManga(body, env, actor, result, teams) {
