@@ -1,5 +1,6 @@
 // Shared public URLs. API endpoints are deliberately independent of these routes.
 import { mangaUrl, chapterUrl } from "./route-urls.mjs";
+import { installDevToolsNotice } from "./devtools-notice.mjs";
 export { mangaUrl, chapterUrl };
 
 export function getRouteParams() {
@@ -36,4 +37,6 @@ if (window.location.pathname === "/manga.html" && params.get("id")) {
 if (destination) {
     const query = params.toString();
     window.location.replace(destination + (query ? `?${query}` : "") + window.location.hash);
+} else {
+    installDevToolsNotice();
 }
