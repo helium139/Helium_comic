@@ -104,6 +104,14 @@ for (const team of teams.filter(team => currentStaff.role === "admin" || team.id
 }
 
 teamSelect.disabled = currentStaff.role === "team_leader";
+if(teamView && currentStaff.role==="team_leader"){
+    const context=document.getElementById("leader-team-context");
+    const team=teams.find(item=>item.id===currentStaff.teamId);
+    if(context&&team){
+        context.hidden=false;
+        context.innerHTML=`<img src="${team.avatar||'/assets/images/helium_logo.webp'}" alt=""><span>${team.name}</span>`;
+    }
+}
 if(teamView && currentStaff.role==="admin"){
     const filter=teamView.closest?.(".team-view-filter");
     if(filter)filter.hidden=false;

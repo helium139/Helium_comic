@@ -110,7 +110,7 @@ export function createAuthority({db,bridge,catalogue,clock=Date.now,mirrorRenewa
  }
  async function listTeamLeaders(actor){
   requireAdmin(actor);
-  const rows=await q("SELECT uid,team_id AS teamId,version FROM access_rows WHERE role='team_leader' AND state='active' ORDER BY team_id,uid").all();
+  const rows=await q("SELECT a.uid,a.team_id AS teamId,a.version,p.email,p.avatar FROM access_rows a LEFT JOIN app_profiles p ON p.uid=a.uid WHERE a.role='team_leader' AND a.state='active' ORDER BY a.team_id,a.uid").all();
   return rows.results;
  }
  return {resolve,...(!authOnly?{renewMirror}:{}),changeAccess,listTeamLeaders};

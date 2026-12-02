@@ -25,6 +25,15 @@ try {
     let scope = getDashboardScope(currentStaff, "heliumtg", teams);
     document.getElementById("dashboard-title").textContent = isAdmin ? "Admin Dashboard" : "Team Dashboard";
 
+    if(!isAdmin){
+        const team=teams.find(item=>item.id===currentStaff.teamId);
+        const context=document.getElementById("leader-team-context");
+        if(context&&team){
+            context.hidden=false;
+            context.innerHTML=`<img src="${team.avatar||'/assets/images/helium_logo.webp'}" alt=""><span>${team.name}</span>`;
+        }
+    }
+
     if (isAdmin) {
         const options = [{ id: "all", name: "All Teams" }, ...teams];
         for (const team of options) {

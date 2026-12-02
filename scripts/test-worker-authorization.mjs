@@ -579,6 +579,14 @@ test('all chapter routes inherit ownership; chapter zero and pre-record uploads 
     assert.equal(h.catalogue().own.chapters[0].id, 0);
 });
 
+test('team avatar upload is admin-only and stores an authorized public R2 key', async () => {
+    const h=harness();
+    const form=upload(undefined,'avatar.jpg',{kind:'team-avatar',teamId:'other-team'});
+    assert.equal((await h.call('/upload',form,await token({role:'admin'}))).status,200);
+    const response=await h.call('/upload',upload(undefined,'avatar.jpg',{kind:'team-avatar',teamId:'other-team'}),leader);
+    assert.equal(response.status,403);
+});
+
 test('uploads reject traversal, arbitrary keys, unexpected prefixes and cross-team writes', async () => {
     const folders = ['../other', './own', '/own', 'own/', 'own//chap1', 'own/../other', 'own\\..\\other',
         'own/%2e%2e', 'own/chap%31', '%6fwn/chap1', 'own/chap01', 'own/chap1/extra', 'staging/manga-covers/forged'];

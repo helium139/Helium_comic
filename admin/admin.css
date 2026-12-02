@@ -1485,6 +1485,9 @@ color:white;
 .team-modal-actions{display:flex;justify-content:flex-end;gap:10px}
 .team-modal-actions button{height:44px;padding:0 14px;border:1px solid #475569;border-radius:8px;background:#1e293b;color:#e2e8f0}
 .team-modal-actions .team-primary{border-color:#2563eb;background:#2563eb;color:#fff}
+.leader-team-context{display:flex;align-items:center;gap:8px;height:44px;color:#e2e8f0;font-weight:700}
+.leader-team-context img{width:36px;height:36px;border-radius:8px;object-fit:cover}
+.team-active-help{grid-column:1/-1;color:#94a3b8;font-size:12px;margin:0}
 @media(max-width:700px){.team-form{grid-template-columns:1fr}.team-form textarea{grid-column:auto}.team-card{padding:12px}}
 @media(max-width:700px){.team-leader-row{grid-template-columns:1fr}.team-leader-row button{width:100%}}
 
