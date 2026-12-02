@@ -18653,5 +18653,22 @@
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/nguoi-tinh-ien-loan/cover-a5077b5c-91cf-4e0e-971f-238b89de24d6.webp"
+    },
+    "tets": {
+        "title": "tets",
+        "original_title": "tet",
+        "author": "tet",
+        "status": "Ongoing",
+        "description": "tet",
+        "tags": [
+            "Bl"
+        ],
+        "isRawCaughtUp": true,
+        "teamId": "heliumtg",
+        "team": "HeliumTG",
+        "adminPick": false,
+        "pickOrder": 999,
+        "chapters": [],
+        "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/tets/cover-94e8331a-757d-4fee-be17-ffbba7b53a0c.webp"
     }
 }
