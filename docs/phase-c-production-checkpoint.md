@@ -63,9 +63,25 @@ activated redeployment reused the same migration and did not create another name
 - On 2026-12-02 the owner confirmed real production message sending is accepted.
   No fake public messages were sent during later UI checks.
 
-## Live Chat UI/UX refinement — review pending
+## Live Chat UI/UX refinement — released
 
-- Branch: `feat/live-chat-ui-polish`, based on latest `origin/main`.
+- PR #26 was merged on 2026-12-02. Reviewed commit:
+  `f4ec3fa4f62fdb0eca4ec055a7a3afb285146653`; merge commit:
+  `132ba46f52c3cec4e2af74b7c6484c780608c849`.
+- The Worker change was deployed before Pages. Active `helium-cms` version:
+  `7db8845f-a5fb-4ab6-aebc-bb9cce1e4384`. The existing
+  `CommunityRoom`, `CHAT_ROOM`, R2 binding, `community-chat-v1` migration,
+  and `CHAT_ENABLED=true` configuration were retained; no migration was
+  replayed and no namespace was created.
+- The separate `helium-view-ledger-prod` remained on version
+  `0a8623ba-9162-4da7-9a61-f770756de5b7`; its D1 binding and monthly Cron
+  configuration were not part of this deployment.
+- Pages deployment run
+  [46913794457](https://github.com/helium139/Helium_comic/actions/runs/46913794457)
+  succeeded on merge commit `132ba46f52c3cec4e2af74b7c6484c780608c849`.
+- Production homepage and `/chat/` serve the cache-busted assets
+  `community-chat.mjs?v=20261202b` and
+  `community-chat.css?v=20261202b` (dedicated page).
 - Compact 30px avatars, metadata-once grouping for consecutive matching sender
   hashes within two minutes, bounded scrolling preview, responsive full-height
   room layout, empty/offline/reconnecting states, emoji insertion, and a
@@ -78,25 +94,43 @@ activated redeployment reused the same migration and did not create another name
 - To hide report actions on the authenticated user's own messages, the existing
   `authenticated` WebSocket event now returns that socket's existing
   pseudonymous sender hash. It does not expose a Firebase UID or change message
-  identity/order. This is the only Worker code change and is a functional
-  dependency of the UI; there are no Durable Object, binding, migration,
-  storage, D1, R2, or resource changes.
+  identity/order. Review confirmed the response contains no raw UID, email, or
+  credential. This is the only Worker code change and is a functional
+  dependency of the UI.
 - Frontend asset URLs use `?v=20261202b` to avoid the previous stale-cache
   issue.
-- Local chat regression tests: 6/6 pass. The Miniflare/WebSocket integration
-  test is optional and was skipped because `HELIUM_WRANGLER_MODULES` is not
-  configured in this worktree.
+- Local chat and authorization regression tests: 47 pass. The previously
+  skipped Miniflare/WebSocket integration test ran using the existing cached
+  Wrangler/Miniflare installation: 1/1 pass; no staging resources were created.
 - Local browser preview with an intercepted fixture WebSocket verified three
   rendered rows with one grouped continuation, hidden own-message reporting,
   accessible report action and success feedback, empty/valid/over-limit
   composer states, and a mobile composer aligned to the viewport bottom. The
   local homepage preview appeared after Admin's Picks with no report controls
   or composer. No ad requests were observed on the local `/chat/` preview.
-- Desktop (1280×800) and mobile (390×844) screenshots were captured from the
-  local fixture preview only. This branch has not been deployed; production
-  WebSocket/reporting, ad-network behavior, and post-deploy screenshots remain
-  pending release approval and live verification. Do not request owner
-  acceptance until those checks pass.
+- Production verification after deployment:
+  - Foreground Chrome `/chat/` loaded the new UI after refresh, displayed
+    `Đã kết nối`, existing production messages in grouped compact rows, the
+    authenticated composer, emoji control, `0/300` counter, and disabled Send
+    while empty. No large Report buttons appeared; overflow controls were
+    present on other users' messages and absent on the authenticated user's
+    grouped messages.
+  - The production homepage rendered Live Chat directly below Admin's Picks,
+    with a connected status, current messages, a `Tham gia chat` link, and no
+    composer or moderation controls.
+  - At a 390×844 mobile viewport, `/chat/` connected, showed the unauthenticated
+    login prompt, had no horizontal overflow, and did not display `Chat chưa
+    mở.`. The production `/chat/` browser request monitor recorded no matching
+    advertising requests.
+  - Production desktop `/chat/`, homepage preview, and mobile `/chat/`
+    screenshots were captured during browser verification.
+- Remaining verification limits: no message or report was submitted, so a new
+  realtime send/broadcast and report submission were not exercised in
+  production. Production already contained real messages, so its empty-feed
+  state was not observed. Mobile verification used an unauthenticated viewport;
+  physical virtual-keyboard behavior with an authenticated composer remains
+  unverified. The local fixture tests cover those UI states without creating
+  public messages or reports.
 
 ## Rollback
 
@@ -112,9 +146,12 @@ allowances, 300-byte fan-out payload estimates, 20 ms/connection and
 at $0 incremental; the high-use model is $0.16 for Durable Object requests,
 subject to included allowance consumption and actual account usage.
 
-## Owner acceptance pending
+## Outstanding owner acceptance
 
-- Reconfirm realtime homepage/dedicated-page propagation after the UI release.
+- Confirm realtime send/broadcast and report submission during normal production
+  use; no test message or report was created for release verification.
 - Confirm CMS moderation with an authorized Global Admin session.
 - Confirm automatic Team Leader avatar fallback when a real assigned leader exists.
-- Confirm ad-free network behavior in Chrome DevTools on `/chat/`.
+- Recheck the empty-feed state only if production naturally has no messages.
+- Verify the authenticated composer above the virtual keyboard on a physical
+  mobile device.
