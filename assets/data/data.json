@@ -18634,39 +18634,5 @@
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/nguoi-tinh-ien-loan/cover-a5077b5c-91cf-4e0e-971f-238b89de24d6.webp"
-    },
-    "tet": {
-        "title": "tét",
-        "original_title": "tét",
-        "author": "tét",
-        "status": "Ongoing",
-        "description": "tét\ntét\ntsett\n\n\ntét",
-        "tags": [
-            "Tét",
-            "Bl",
-            "Hảdcore"
-        ],
-        "isRawCaughtUp": true,
-        "teamId": "testteam",
-        "team": "Test Team",
-        "adminPick": false,
-        "pickOrder": 999,
-        "chapters": [
-            {
-                "id": 1,
-                "title": "Chap 1",
-                "createAt": "2026-12-02T09:05:46.892Z",
-                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/tet/chap1/_revision-1796202346830-2512586297",
-                "pages": 5,
-                "images": [
-                    "1.jpg",
-                    "2.jpg",
-                    "3.jpg",
-                    "4.jpg",
-                    "5.jpg"
-                ]
-            }
-        ],
-        "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/tet/cover-b53ea4c2-6598-47af-a4dc-ae85127c4178.webp"
     }
 }
