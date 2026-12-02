@@ -263,6 +263,17 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
         const [extension, contentType] = await validateFile(file);
         const teams = validateRegistry((await getFile(env, "teams.json")).data);
         if (actor.role === "team_leader") activeTeam(teams, actor.teamId);
+        if (form.get("kind") === "team-avatar") {
+            if(actor.role!=="admin")fail(403,"Only administrators can upload team avatars");
+            const teamId=form.get("teamId");
+            if(typeof teamId!=="string"||!teams.some(team=>team.id===teamId))fail(400,"Invalid team");
+            const formats={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/avif':'avif'};
+            const extension=formats[contentType];
+            if(!extension)fail(400,"Invalid team avatar type");
+            const key=`teams/${teamId}/avatar-${crypto.randomUUID()}.${extension}`;
+            await env.BUCKET.put(key,file.stream(),{httpMetadata:{contentType}});
+            return {success:true,key,url:`${publicBase(env)}/${key}`};
+        }
         if (form.get("kind") === "new-manga-cover") {
             if (["folder", "filename", "key", "destination", "manga"].some(key => form.has(key))) {
                 fail(400, "Invalid upload path");

@@ -135,3 +135,20 @@ export async function stageMangaCover(file) {
     }
     return json.stagingRef;
 }
+
+export async function uploadTeamAvatar(file, teamId, {onProgress=()=>{}}={}) {
+    if(!file || typeof file.stream!=="function")throw new Error("Vui lòng chọn một ảnh.");
+    await onProgress("converting");
+    const prepared=await prepareImage(file, file.name, 0.88);
+    traceConversion(file, prepared);
+    await onProgress("converted");
+    const form=new FormData();
+    form.append("file",prepared.file,prepared.filename);
+    form.append("kind","team-avatar");
+    form.append("teamId",teamId);
+    const response=await authenticatedFetch("/upload",{method:"POST",body:form});
+    const json=await response.json();
+    if(!json.success||typeof json.url!=="string")throw new Error(json.message||"Không thể tải ảnh đại diện team.");
+    await onProgress("uploaded");
+    return {url:json.url,key:json.key||null};
+}

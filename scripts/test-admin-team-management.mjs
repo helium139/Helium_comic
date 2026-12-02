@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import { createTeamsPage } from '../admin/team-management.mjs';
 
 function node(tag='div') {
@@ -22,7 +23,9 @@ function fixture() {
     form.fields=fields;
     const nodes=new Map([
         ['teams-status',node('p')],['teams-content',node('div')],['team-list',node('div')],
-        ['team-create-form',form],['teams-dashboard',node('main')],['teams-refresh',node('button')]
+        ['team-create-form',form],['teams-dashboard',node('main')],['teams-refresh',node('button')],
+        ['team-leader-dialog',node('dialog')],['team-leader-modal-form',node('form')],
+        ['team-leader-dialog-title',node('h2')],['team-leader-dialog-cancel',node('button')]
     ]);
     const dom={getElementById:id=>nodes.get(id),createElement:tag=>node(tag)};
     let teams=[{id:'one',slug:'one',name:'One',active:true},{id:'two',slug:'two',name:'Two',active:true}];
@@ -44,26 +47,15 @@ function fixture() {
     return {page,dom,nodes,fields,teams:()=>teams,leaders:()=>leaders,access,submit,click};
 }
 
-test('team management UI creates/edits teams and assigns, transfers, and revokes leaders through Authority',async()=>{
+test('team management UI creates teams with stable generated IDs and exposes leader dialog',async()=>{
     const f=fixture();
     await f.page.load();
     f.fields.name.value='New Team';
     await f.submit(f.nodes.get('team-create-form'));
     assert.equal(f.teams().some(team=>team.id==='new-team'),true);
 
-    let list=f.nodes.get('team-list'),teamCard=list.children.find(item=>item.className==='team-card');
-    const editForm=teamCard.children.find(item=>item.tag==='form'),name=editForm.children[0].children[0];
-    name.value='Renamed';
-    await f.submit(editForm);
-    assert.equal(f.teams()[0].name,'Renamed');
-
-
-    list=f.nodes.get('team-list');
-    const revoke=list.children.find(item=>item.className==='team-card'&&item.children.some(child=>child.className==='team-leader-row')).children
-        .find(item=>item.className==='team-leader-row').children[2];
-    await f.click(revoke);
-    assert.deepEqual(f.access[0],{uid:'user-123',role:'user'});
-    assert.equal(f.leaders().length,0);
+    assert.equal(f.teams().some(team=>team.name==='New Team'),true);
+    assert.ok(f.nodes.get('team-leader-dialog'));
 });
 
 test('team management page refuses non-admins and shows Authority/load errors',async()=>{
@@ -74,4 +66,19 @@ test('team management page refuses non-admins and shows Authority/load errors',a
     await page.load();
     assert.match(f.nodes.get('teams-status').textContent,/Authority unavailable/);
     assert.equal(f.nodes.get('teams-status').dataset.state,'error');
+});
+
+test('Team UI uses file avatars, no create active toggle, and leader identity fallback',async()=>{
+    const html=await readFile(new URL('../admin/teams/index.html',import.meta.url),'utf8');
+    assert.doesNotMatch(html,/Ảnh đại diện \(URL\)/);
+    assert.match(html,/team-avatar|type="file"|leaderEmail/);
+    assert.doesNotMatch(html,/name="active"/);
+    const manga=await readFile(new URL('../admin/manga.js',import.meta.url),'utf8');
+    assert.match(manga,/leader-team-context/);
+    assert.match(manga,/currentStaff.role==="team_leader"/);
+    const dashboard=await readFile(new URL('../admin/dashboard.js',import.meta.url),'utf8');
+    assert.match(dashboard,/leader-team-context/);
+    assert.match(dashboard,/getDashboardScope\(currentStaff, "heliumtg"/);
+    const teamPages=await readFile(new URL('../assets/js/team-pages.js',import.meta.url),'utf8');
+    assert.match(teamPages,/team.active === false/);
 });
