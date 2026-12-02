@@ -1,5 +1,23 @@
 main = "worker.js"
 compatibility_date = "2026-10-19"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+CHAT_ENABLED = "false"
+FIREBASE_WEB_API_KEY = "AIzaSyBAXG1_rRHKkn9jP4IIIMzTbZmttTuzr1g"
+CHAT_HISTORY_LIMIT = "1500"
+CHAT_CONNECTION_LIMIT = "250"
+CHAT_SEND_PER_MINUTE = "20"
+CHAT_SEND_INTERVAL_MS = "2000"
+
 [[r2_buckets]]
 binding = "BUCKET"
 bucket_name = "helium-comic"
+
+[[durable_objects.bindings]]
+name = "CHAT_ROOM"
+class_name = "CommunityRoom"
+
+[[migrations]]
+tag = "community-chat-v1"
+new_sqlite_classes = ["CommunityRoom"]
