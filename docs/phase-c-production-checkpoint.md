@@ -240,3 +240,20 @@ subject to included allowance consumption and actual account usage.
   chatbox changes pending until an actual upload and its public image URL are
   verified. A read-only production GET `/mangas` returned HTTP 200 and still
   showed an empty `chapters` array for `system-test-temporary`.
+- Diagnostic follow-up (2026-12-02, no further Upload): `wrangler deployments status --name helium-cms`
+  reconfirmed version
+  `60e65260-80fc-462d-b5b3-c4f5467749dc` at 100%. Cloudflare Observability
+  Events for the last hour showed 0 success, 0 error, and no events, so it
+  did not expose a historical trace for the prior click. Wrangler Tail is
+  live-only.
+- R2 bucket info now reports 19,514 objects, versus the previous checkpoint's
+  19,513. This aggregate increase is consistent with a new object but cannot
+  attribute it to the test; no object key or URL is known. The upload code
+  creates a random key under `system-test-temporary/chap1/`; Wrangler 4.170.0
+  supports get/put/delete but has no object-list command. No object was read
+  or deleted.
+- A new Tail was armed with the POST method filter and version filter
+  `60e65260-80fc-462d-b5b3-c4f5467749dc`; Cloudflare accepted it (HTTP 200)
+  and its WebSocket returned pongs. It covers POSTs to both `/upload` and
+  `/new-chapter` on that Worker version; no request has been sent to it yet.
+  Any additional Upload requires fresh owner approval.
