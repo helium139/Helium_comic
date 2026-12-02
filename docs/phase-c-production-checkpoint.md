@@ -155,3 +155,27 @@ subject to included allowance consumption and actual account usage.
 - Recheck the empty-feed state only if production naturally has no messages.
 - Verify the authenticated composer above the virtual keyboard on a physical
   mobile device.
+
+## Temporary frontend shutdown — 2026-12-02
+
+- PR #29 merged as `b33ecfeeda174b11a8ad25a2c7d2a3e5a4306c2e`.
+- Pages deployment run
+  [46940796296](https://github.com/helium139/Helium_comic/actions/runs/46940796296)
+  succeeded. No CMS or ledger Worker was deployed.
+- The frontend `COMMUNITY_ENABLED` flag is `false`. The homepage preview and
+  dedicated `/chat/` root are hidden. Cache-busted module URLs use
+  `?v=20261202c`.
+- Production browser checks after deployment confirmed the homepage and
+  `/chat/` widgets are hidden and make no `/community/*` or CMS Worker
+  requests. The Melting Chocolate reader loaded all 26 chapter images, has no
+  chat root, and made no chat API requests.
+- The CMS `/status` endpoint returned HTTP 200. Local chat, comments, and CMS
+  upload/authorization regression tests passed 50/50. No Worker code, comment
+  code, R2 binding, Durable Object binding, or migration was modified.
+- The Worker-side `CHAT_ENABLED=true` gate is intentionally unchanged. The
+  frontend no longer calls the chat API, but the API itself is not disabled
+  for other direct clients.
+- To re-enable the UI, set `COMMUNITY_ENABLED=true` and deploy Pages. Bump all
+  community module/config query versions to a new value at the same time to
+  invalidate cached disabled modules. No Worker redeploy is needed while
+  `CHAT_ENABLED` remains true.
