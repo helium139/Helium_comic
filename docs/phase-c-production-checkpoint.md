@@ -155,3 +155,36 @@ subject to included allowance consumption and actual account usage.
 - Recheck the empty-feed state only if production naturally has no messages.
 - Verify the authenticated composer above the virtual keyboard on a physical
   mobile device.
+
+## P0 chapter image upload regression — 2026-12-02
+
+- Root cause: the `R2_PUBLIC_URL` Worker variable disappeared in deployment
+  `42d64c43-3e7e-4900-9bae-d0b844c198c4` after the Phase C Wrangler config
+  omitted it. Version `7b135ebf-3b5b-4e19-a237-849ca813f022` had the binding;
+  versions `55441054-0c46-4088-a1d4-38d41d38639d` and active
+  `7db8845f-a5fb-4ab6-aebc-bb9cce1e4384` do not. The `/upload` handler
+  dereferences `env.R2_PUBLIC_URL.replace(...)` after `BUCKET.put`, producing
+  the caught `TypeError` and generic HTTP 500. The write-before-validation
+  order could leave an orphan R2 object.
+- Reproduction: Wrangler tail at `2026-12-02 18:51:23` recorded a POST to
+  `/upload` and `errorType: TypeError`. The browser returned
+  `{"success":false,"error":"CMS operation failed","message":"CMS operation failed"}`.
+  Existing Worker logging intentionally omits the exception message/stack; the
+  pretty tail output did not include a request ID.
+- Hotfix commit: `e7beccdf` on
+  `hotfix/chapter-upload-r2-public-url`; PR #28.
+- Files changed: `worker/source/wrangler.toml`,
+  `worker/source/worker.js`, `admin/api/upload.js`, and
+  `scripts/test-worker-authorization.mjs`.
+- Local verification: Worker authorization suite 42/42 passed; Wrangler
+  4.170.0 production config dry-run passed and retained `BUCKET`, `CHAT_ROOM`,
+  chat vars, and the migration.
+- Production state: no hotfix deployed; active Worker remains
+  `7db8845f-a5fb-4ab6-aebc-bb9cce1e4384`. The `helium-comic` bucket exists,
+  but a successful post-fix production R2 upload is not yet verified.
+- Temporary test manga `system-test-temporary` exists with zero chapters.
+  Preserve it until the approved post-deploy verification, then remove only
+  that test manga and its associated test objects.
+- Remaining limitations: no request ID or raw exception message/stack was
+  captured; production upload verification, cleanup, and deployment approval
+  are pending. Do not deploy until the owner separately approves.
