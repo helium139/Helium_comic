@@ -1,0 +1,92 @@
+.comments-preview {
+  margin-block: 2rem 1rem;
+  padding: clamp(1rem, 3vw, 1.65rem);
+  border: 1px solid var(--comment-border);
+  border-radius: 20px;
+  background: var(--comment-surface);
+}
+
+.comments-preview-header,
+.comments-editor-footer,
+.comments-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+.comments-preview-header h2,
+.comments-editor-footer p {
+  margin: 0;
+}
+
+.comments-write:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  min-height: 44px;
+  padding: .6rem 1rem;
+  border: 0;
+  border-radius: 12px;
+  background: #8d365f;
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.comments-write:hover { background: #72294b; color: #fff; }
+.comments-write:disabled { opacity: .65; cursor: wait; }
+.comments-write:focus-visible,
+.comments-nav a:focus-visible { outline: 2px solid #8d365f; outline-offset: 3px; }
+
+.comments-reply-link { text-decoration: underline; text-underline-offset: .15em; }
+
+body.comments-page {
+  min-height: 100vh;
+  margin: 0;
+  background: #fbf3f6;
+  color: #362731;
+}
+
+.comments-shell {
+  width: min(100% - 2rem, 48rem);
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vw, 3rem) 0;
+}
+
+.comments-nav a { color: #793452; text-underline-offset: .2em; }
+.comments-shell h1 { margin: 1.5rem 0 1rem; font-size: clamp(1.7rem, 5vw, 2.5rem); }
+.comments-thread-title { margin: 2rem 0 .75rem; font-size: 1.15rem; }
+
+.comments-editor {
+  display: grid;
+  gap: .8rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid #ead3de;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 8px 26px rgb(82 37 61 / 8%);
+}
+
+.comments-editor label { font-weight: 650; }
+.comments-editor textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 10rem;
+  padding: .85rem;
+  border: 1px solid #dcbfcd;
+  border-radius: 12px;
+  background: #fffafc;
+  color: inherit;
+  font: inherit;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.comments-editor textarea:focus { outline: 2px solid #8d365f; outline-offset: 2px; }
+.comments-editor-footer p { flex: 1 1 12rem; font-size: .9rem; }
+.comments-editor-footer .comments-write { margin-inline-start: auto; }

@@ -29,7 +29,7 @@ test('UI uses safe text, deleted placeholders, bounded root/reply requests and n
     const elements = new Map(), requests = [], events = {};
     const get = id => { if (!elements.has(id)) elements.set(id, node()); return elements.get(id); };
     const context = { document: { getElementById: get, createElement: node }, auth: { currentUser: null },
-        onAuthStateChanged() {}, getRouteParams: () => new Map([['id', 'm']]),
+        onAuthStateChanged() {}, getRouteParams: () => new Map([['id', 'm']]), URLSearchParams,
         window: { addEventListener(type, callback) { events[type] = callback; } },
         listComments: async data => { requests.push(data); return { comments: [], canModerate: false, nextCursor: null }; }
     };
@@ -45,4 +45,33 @@ test('UI uses safe text, deleted placeholders, bounded root/reply requests and n
     assert.equal(requests[0].rootId, 'v');
     await context.loadRoots(true);
     assert.equal(requests[1].mangaId, 'm');
+});
+
+test('manga preview renders replies in place and links to the separate composer', async () => {
+    const source = (await readFile(new URL('../assets/js/comment.js', import.meta.url), 'utf8')).replace(/^import .*;\r?\n/gm, '');
+    const list = node();
+    const root = { id: 'root', uid: 'u', name: 'Reader', text: 'Root', createdAt: null, replyCount: 1 };
+    const reply = { id: 'reply', uid: 'u', name: 'Reader', text: 'Reply', createdAt: null, parentId: 'root', rootId: 'root' };
+    const calls = [];
+    let refresh;
+    vm.runInNewContext(source, {
+        document: { getElementById: id => id === 'comments-list' ? list : null, createElement: node },
+        getRouteParams: () => new URLSearchParams('id=story'),
+        URLSearchParams,
+        auth: { currentUser: { uid: 'u' } },
+        onAuthStateChanged(auth, callback) { refresh = callback; },
+        window: { addEventListener() {} },
+        async listComments(data) {
+            calls.push(data);
+            return { comments: [data.rootId ? reply : root], canModerate: true, nextCursor: null };
+        },
+    });
+    await refresh();
+    const article = list.children[0];
+    assert.equal(article.children[1].textContent, 'Root');
+    assert.equal(article.children[2].children.length, 1);
+    assert.equal(article.children[2].children[0].href, '/comments/?id=story&reply=root');
+    await article.children[3].events.click();
+    assert.equal(calls[1].rootId, 'root');
+    assert.equal(article.children[4].children[0].children[0].children[1].textContent, 'Reply');
 });
