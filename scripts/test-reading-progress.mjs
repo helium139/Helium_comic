@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { getChapterImageUrls, revealReadyPages } from '../assets/js/chapter-image-queue.mjs';
 
 // The VM strips imports; supply the real shared badge dependency used by follow.js.
 const cardSource = (await readFile(new URL('../assets/js/manga-card.js', import.meta.url), 'utf8'))
@@ -76,35 +77,60 @@ test('failed reads evict pending cache; failed writes propagate without false su
 });
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
-test('reader waits for image success and auth; duplicate callbacks and guest visits do not write', async () => {
+test('reader waits for age confirmation, image success and auth; duplicate callbacks and guest visits do not write', async () => {
     const readerSource = (await readFile(new URL('../assets/js/comicchap.js', import.meta.url), 'utf8'))
         .replace(/^import[\s\S]*?from\s*"[^"]+";\s*/gm, '');
     let authChanged;
-    let imageLoaded;
+    let updateImageState;
     let writes = 0;
-    const image = { complete: false, addEventListener(type, callback) { imageLoaded = callback; } };
+    let views = 0;
+    let popularity = 0;
+    let releaseAge;
+    let fetches = 0;
+    const ageReady = new Promise(resolve => { releaseAge = resolve; });
+    const image = { complete: false };
     const elements = new Map();
     const element = id => {
-        if (!elements.has(id)) elements.set(id, {
-            innerHTML: '', style: {}, classList: { add() {}, remove() {} },
-            addEventListener() {}, querySelector: () => image
-        });
+        if (!elements.has(id)) elements.set(id, createElement());
         return elements.get(id);
     };
+    const createElement = () => ({
+        dataset: {}, style: {}, children: [], classList: { add() {}, remove() {}, contains() { return false; } },
+        addEventListener() {}, removeEventListener() {},
+        setAttribute() {},
+        append() {},
+        replaceChildren(...children) { this.children = children; },
+        querySelector: () => image,
+        getBoundingClientRect: () => ({ top: 0, bottom: 0 })
+    });
     const chapterManga = { title: 'Test', cover: 'cover', chapters: [
         { id: 10.5, title: 'Decimal', createAt: '2026-10-18T00:00:00Z', pages: 2, folder: 'images' }
     ] };
     const context = {
+        heliumAgeGateReady: ageReady,
         auth: {}, db: {},
         onAuthStateChanged(auth, callback) { authChanged = callback; },
         getRouteParams: () => new URLSearchParams('id=m&chap=10.5'),
         mangaUrl: () => '/manga/m/', rawBadge, chapterUrl: () => '/manga/m/chapter/10.5/',
         localStorage: { getItem: () => '1', setItem() {} },
-        fetch: async () => ({ json: async () => ({ m: chapterManga }) }),
-        document: { getElementById: element, querySelector: () => ({}), documentElement: { removeAttribute() {} } },
+        fetch: async () => { fetches++; return { json: async () => ({ m: chapterManga }) }; },
+        document: {
+            getElementById: element, querySelector: () => ({}), createElement,
+            createDocumentFragment: createElement, documentElement: { removeAttribute() {} }
+        },
         location: { href: '/manga/m/chapter/10.5/', origin: 'https://example.com' },
-        window: { addEventListener() {} },
-        startChapterViews() {}, recordChapterPopularity() {},
+        window: {
+            IntersectionObserver: true, innerHeight: 800, addEventListener() {}, removeEventListener() {},
+            requestAnimationFrame: () => 1, cancelAnimationFrame() {}
+        },
+        IntersectionObserver: class { observe() {} disconnect() {} },
+        createChapterImageQueue(urls, options) {
+            updateImageState = options.onState;
+            return { start() { updateImageState(0, 'loading', image, 1); },
+                setPriorityIndex() {}, retry() { return false; }, destroy() {} };
+        },
+        getChapterImageUrls, revealReadyPages,
+        startChapterViews() { views++; }, recordChapterPopularity() { popularity++; },
         markChapterRead: async (uid, id, data, chapter) => {
             assert.equal(chapter, '10.5');
             writes++;
@@ -114,15 +140,29 @@ test('reader waits for image success and auth; duplicate callbacks and guest vis
     vm.runInNewContext(readerSource, context);
     await authChanged({ uid: 'u' });
     await flush();
+    assert.equal(fetches, 0);
     assert.equal(writes, 0);
-    imageLoaded();
+    releaseAge();
+    await flush();
+    assert.equal(fetches, 1);
+    assert.equal(writes, 0);
+    updateImageState(1, 'loaded', { naturalWidth: 100 }, 1);
+    updateImageState(0, 'failed', null, 3);
+    assert.equal(writes, 0);
+    assert.equal(views, 0);
+    assert.equal(popularity, 0);
+    image.complete = true;
+    image.naturalWidth = 100;
+    updateImageState(0, 'loaded', image, 1);
     await flush();
     assert.equal(writes, 1);
     await authChanged({ uid: 'u' });
     assert.equal(writes, 1);
     await authChanged(null);
-    imageLoaded();
+    updateImageState(0, 'loaded', image, 1);
     assert.equal(writes, 1);
+    assert.equal(views, 1);
+    assert.equal(popularity, 1);
 });
 
 test('follow renders existing UP component, clears it after reading, and handles progress failure', async () => {
