@@ -90,8 +90,7 @@ test('detail page has no view submission; chapter hook is after first-image read
     const chapter = await readFile(new URL('../assets/js/comicchap.js', import.meta.url), 'utf8');
     assert.doesNotMatch(detail, /updateView\(|startChapterViews|recordChapterView|views:\s*increment/);
     assert.doesNotMatch(chapter, /updateChapterView|views:\s*increment|mangaStats/);
-    assert.match(chapter, /firstImage\?\.addEventListener\("load", chapterOpened/);
-    assert.match(chapter, /startChapterViews\(\{ mangaId, chapterId, manga, chapter, firstImage \}\)/);
+    assert.match(chapter, /if \(index === 0 && status === "loaded" && !chapterOpened\) \{[\s\S]*?startChapterViews\(\{ mangaId, chapterId, manga, chapter, firstImage \}\)/);
 });
 
 

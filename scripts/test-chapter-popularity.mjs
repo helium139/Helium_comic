@@ -34,8 +34,7 @@ test('popularity adapter waits for first-image success, submits once per page, a
 test('only successful chapter reader hook submits popularity; detail page and accounting stay separate',async()=>{
     const reader=await readFile(new URL('../assets/js/comicchap.js',import.meta.url),'utf8');
     const detail=await readFile(new URL('../assets/js/comicpage.js',import.meta.url),'utf8');
-    assert.match(reader,/const chapterOpened = \(\) => \{[\s\S]*?recordChapterPopularity\(\{ mangaId, chapterId, firstImage \}\)/);
-    assert.match(reader,/firstImage\?\.addEventListener\("load", chapterOpened/);
+    assert.match(reader,/if \(index === 0 && status === "loaded" && !chapterOpened\) \{[\s\S]*?recordChapterPopularity\(\{ mangaId, chapterId, firstImage \}\)/);
     assert.doesNotMatch(detail,/recordChapterPopularity|chapter-popularity/);
     const service=await readFile(new URL('../functions/lib/popularity/service.mjs',import.meta.url),'utf8');
     assert.doesNotMatch(service,/analyticsScopes|chapterViewEvents|chapterViewSessions|viewDedup/);
