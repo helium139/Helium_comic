@@ -130,17 +130,8 @@ content="website">
       </div>
   </div>
 
-  <section class="comic-comments-section">
-    <h2 class="section-heading">💬 Bình luận</h2>
-    <div class="comment-box">
-      <div class="comment-textarea">
-        <textarea id="comment-input" placeholder="Nội dung bình luận"></textarea>
-        <button id="send-comment" class="btn-send-comment">🚀</button>
-      </div>
-    </div>
-    <div class="comments-list" id="comments-list">
-      <!-- Các bình luận sẽ được thêm vào đây bằng JavaScript -->
-    </div>
+  <section class="comic-comments-section" aria-label="Bình luận">
+    <a id="open-comments" class="comment-action comment-action--primary" hidden>Xem và viết bình luận</a>
   </section>
 
 </div>
@@ -198,9 +189,5 @@ content="website">
 </footer>
     <script type="module" src="/assets/js/auth.js"></script>
     <script type="module" src="/assets/js/comicpage.js"></script>
-    <script
-type="module"
-src="/assets/js/comment.js?v=20261202-1">
-</script>
   </body>
     </html>

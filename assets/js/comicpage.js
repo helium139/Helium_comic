@@ -70,6 +70,12 @@ const params =
 const mangaId =
     params.get("id");
 
+const commentsLink = document.getElementById("open-comments");
+if (commentsLink && mangaId) {
+    commentsLink.href = "/comments/?" + new URLSearchParams({ id: mangaId });
+    commentsLink.hidden = false;
+}
+
 async function loadStats() {
 
     const stats = await getMangaStats(mangaId);
