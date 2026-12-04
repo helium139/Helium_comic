@@ -57,6 +57,6 @@ test('shared auth dispatch and profile reads preserve freshness and retry after 
 test('comments use bounded callables and refresh on auth/bfcache without realtime listeners', async () => {
     const source = await readFile(new URL('../assets/js/comment.js', import.meta.url), 'utf8');
     assert.doesNotMatch(source, /onSnapshot|firebase-firestore/);
-    assert.match(source, /onAuthStateChanged\(auth, \(\) => loadRoots\(true\)\)/);
-    assert.match(source, /event.persisted\) loadRoots\(true\)/);
+    assert.match(source, /onAuthStateChanged\(auth, user => \{[\s\S]*?return refresh\(\);/);
+    assert.match(source, /event.persisted\) refresh\(\)/);
 });

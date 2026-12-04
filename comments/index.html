@@ -4,30 +4,34 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Bình luận truyện · HeliumTG</title>
+  <title>Viết bình luận · HeliumTG</title>
   <link rel="icon" href="/favicon.ico">
   <link rel="stylesheet" href="/assets/css/homepage.css">
   <link rel="stylesheet" href="/assets/css/age-gate.css">
+  <link rel="stylesheet" href="/assets/css/comments.css">
   <script src="/assets/js/age-gate.js"></script>
 </head>
-<body>
-  <main class="comic-detail-container">
-    <nav aria-label="Điều hướng bình luận">
+<body class="comments-page">
+  <main class="comments-shell">
+    <nav class="comments-nav" aria-label="Điều hướng bình luận">
       <a id="comments-back" href="/">Quay về trang chủ</a>
       <a id="comments-login" href="/login/" hidden>Đăng nhập</a>
     </nav>
-    <h1 class="section-heading">Bình luận truyện</h1>
+    <h1 id="comments-title">Viết bình luận</h1>
     <p id="comments-error" role="status" hidden></p>
-    <section id="comments-thread" class="comic-comments-section" aria-label="Bình luận" hidden>
-      <div class="comment-box">
-        <div class="comment-textarea">
-          <textarea id="comment-input" aria-label="Nội dung bình luận" placeholder="Nội dung bình luận"></textarea>
-          <button id="send-comment" class="btn-send-comment" type="button" aria-label="Gửi bình luận">➤</button>
+    <section id="comments-thread" class="comic-comments-section" aria-labelledby="comments-title" hidden>
+      <div class="comments-editor">
+        <label for="comment-input">Nội dung</label>
+        <textarea id="comment-input" placeholder="Chia sẻ cảm nghĩ của bạn về truyện…" maxlength="4000"></textarea>
+        <div class="comments-editor-footer">
+          <p id="comment-compose-status" role="status"></p>
+          <button id="send-comment" class="comments-write" type="button">Gửi bình luận <span aria-hidden="true">➤</span></button>
         </div>
       </div>
+      <h2 class="comments-thread-title">Thảo luận</h2>
       <div class="comments-list" id="comments-list"></div>
     </section>
   </main>
-  <script type="module" src="/assets/js/comments-page.js"></script>
+  <script type="module" src="/assets/js/comments-page.js?v=20261204-1"></script>
 </body>
 </html>

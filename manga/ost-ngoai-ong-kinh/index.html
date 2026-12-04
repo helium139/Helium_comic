@@ -19,6 +19,7 @@ crossorigin>
     <link rel = "stylesheet" href = "https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
     <link rel="icon" type="image/png" href="/assets/images/helium_logo.webp">
     <link href="/assets/css/homepage.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/comments.css">
     <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
@@ -133,8 +134,14 @@ crossorigin>
       </div>
   </div>
 
-  <section class="comic-comments-section" aria-label="Bình luận">
-    <a id="open-comments" class="comment-action comment-action--primary" hidden>Xem và viết bình luận</a>
+  <section id="manga-comments" class="comic-comments-section comments-preview" aria-labelledby="comments-heading">
+    <div class="comments-preview-header">
+      <h2 id="comments-heading">Bình luận</h2>
+      <a id="open-comments" class="comments-write" hidden>
+        <span aria-hidden="true">✎</span> Viết bình luận
+      </a>
+    </div>
+    <div id="comments-list" class="comments-list"></div>
   </section>
 
 </div>
@@ -192,5 +199,6 @@ crossorigin>
 </footer>
     <script type="module" src="/assets/js/auth.js"></script>
     <script type="module" src="/assets/js/comicpage.js"></script>
+    <script type="module" src="/assets/js/comment.js?v=20261204-1"></script>
   </body>
     </html>

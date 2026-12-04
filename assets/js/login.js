@@ -50,10 +50,14 @@ loginBtn.addEventListener(
             );
 
             const next = new URLSearchParams(location.search).get('next');
-            const commentId = next?.startsWith('/comments/?')
-                ? new URLSearchParams(next.slice('/comments/?'.length)).get('id')
+            const commentParams = next?.startsWith('/comments/?')
+                ? new URLSearchParams(next.slice('/comments/?'.length))
                 : null;
-            const comments = commentId ? '/comments/?' + new URLSearchParams({ id: commentId }) : null;
+            const commentId = commentParams?.get('id');
+            const reply = commentParams?.get('reply');
+            const comments = commentId
+                ? '/comments/?' + new URLSearchParams({ id: commentId, ...(reply ? { reply } : {}) })
+                : null;
             window.location.href = comments || (next === '/chat/' ? next : '/');
 
 
