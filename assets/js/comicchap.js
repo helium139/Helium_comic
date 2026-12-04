@@ -3,7 +3,7 @@ import { startChapterViews } from "./chapter-views.js";
 import { markChapterRead, showProgressError } from "./reading-progress.js";
 import { auth, onAuthStateChanged } from "./firebase-session.js";
 import { mangaUrl, chapterUrl, getRouteParams } from "./routes.js";
-import { createChapterImageQueue, getChapterImageUrls, revealReadyPages } from "./chapter-image-queue.mjs";
+import { createChapterImageQueue, getChapterImageUrls, revealReadyPages } from "./chapter-image-queue.mjs?v=20261204-ordered-fast";
 const params = getRouteParams();
 
 const mangaId = params.get("id");
@@ -160,6 +160,9 @@ document.querySelector(
         pageSlots[pageIndex].replaceChildren(message, retry);
     };
     const queue = createChapterImageQueue(imageUrls, {
+        concurrency: 4,
+        prefetchCount: imageUrls.length,
+        requestTimeoutMs: 45_000,
         onState(index, status, image, attempt) {
             const slot = pageSlots[index];
             pageStates[index] = status === "retrying" ? "loading" : status;
@@ -208,43 +211,9 @@ document.querySelector(
         }
     });
 
-    let observer;
-    let scrollFrame = 0;
-    const prioritizeViewport = () => {
-        scrollFrame = 0;
-        const viewportHeight = window.innerHeight;
-        let nearestIndex = -1;
-        let nearestDistance = Infinity;
-        for (let index = 0; index < pageSlots.length; index++) {
-            const rect = pageSlots[index].getBoundingClientRect();
-            if (rect.bottom < 0 || rect.top > viewportHeight) continue;
-            const distance = Math.abs(rect.top);
-            if (distance < nearestDistance) {
-                nearestDistance = distance;
-                nearestIndex = index;
-            }
-        }
-        // Never skip an earlier page that is still blocking the ordered reveal.
-        if (nearestIndex !== -1) queue.setPriorityIndex(Math.min(nearestIndex, firstUnrevealed));
-    };
-    const onScroll = () => {
-        if (!scrollFrame) scrollFrame = window.requestAnimationFrame(prioritizeViewport);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    if ("IntersectionObserver" in window) {
-        observer = new IntersectionObserver(onScroll, { rootMargin: "100% 0px" });
-        pageSlots.forEach(slot => observer.observe(slot));
-    }
-    const cleanupImageLoading = event => {
-        if (event.persisted) return;
-        observer?.disconnect();
-        window.removeEventListener("scroll", onScroll);
-        window.removeEventListener("resize", onScroll);
-        if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
-        queue.destroy();
-    };
-    window.addEventListener("pagehide", cleanupImageLoading);
+    window.addEventListener("pagehide", event => {
+        if (!event.persisted) queue.destroy();
+    });
     queue.start();
 
     // ===== CHAP TRƯỚC / SAU =====

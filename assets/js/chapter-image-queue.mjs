@@ -66,6 +66,7 @@ export function createChapterImageQueue(urls, options = {}) {
         token: 0
     }));
 
+    const manualRetries = new Set();
     let activeCount = 0;
     let anchor = 0;
     let started = false;
@@ -83,8 +84,9 @@ export function createChapterImageQueue(urls, options = {}) {
         try {
             const end = Math.min(items.length, anchor + settings.prefetchCount);
             while (activeCount < settings.concurrency) {
-                let next = -1;
-                for (let index = anchor; index < end; index++) {
+                let next = manualRetries.values().next().value ?? -1;
+                manualRetries.delete(next);
+                for (let index = anchor; next === -1 && index < end; index++) {
                     if (items[index].status === "idle") {
                         next = index;
                         break;
@@ -179,7 +181,7 @@ export function createChapterImageQueue(urls, options = {}) {
             if (destroyed || !item || item.status !== "failed") return false;
             item.attempts = 0;
             item.status = "idle";
-            anchor = index;
+            manualRetries.add(index);
             pump();
             return true;
         },

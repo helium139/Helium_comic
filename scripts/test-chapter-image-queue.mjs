@@ -86,8 +86,8 @@ function makeQueue(urls, options = {}) {
     let maxActive = 0;
     const queue = createChapterImageQueue(urls, {
         concurrency: options.concurrency || 2,
-        prefetchCount: 4,
-        requestTimeoutMs: 15_000,
+        prefetchCount: options.prefetchCount ?? 4,
+        requestTimeoutMs: options.requestTimeoutMs ?? 15_000,
         retryBaseDelayMs: 300,
         retryMaxDelayMs: 2_000,
         createImage: () => {
@@ -262,4 +262,46 @@ test("destroy cancels timers and ignores stale image callbacks", () => {
     assert.equal(h.states.length, stateCount);
     assert.equal(h.queue.activeCount, 0);
     assert.equal(h.images[0].src, "");
+});
+
+test("the full chapter keeps downloading without viewport updates and is displayed in order", () => {
+    const chapter = urls(12);
+    const states = Array(chapter.length).fill("idle");
+    const displayed = [];
+    let firstUnrevealed = 0;
+    const h = makeQueue(chapter, {
+        concurrency: 4,
+        prefetchCount: chapter.length,
+        requestTimeoutMs: 45_000,
+        onState(index, state) {
+            states[index] = state;
+            firstUnrevealed = revealReadyPages(states, firstUnrevealed, page => displayed.push(page));
+        }
+    });
+    h.queue.start();
+    assert.deepEqual(h.images.map(image => image.src), chapter.slice(0, 4));
+    for (let index = 1; index < chapter.length; index++) h.images[index].emit("load");
+    assert.deepEqual(h.images.map(image => image.src), chapter);
+    assert.deepEqual(displayed, []);
+    h.clock.advance(25_000);
+    assert.equal(h.images.length, chapter.length);
+    h.images[0].emit("load");
+    assert.deepEqual(displayed, chapter.map((_, index) => index));
+    assert.equal(h.maxActive(), 4);
+});
+
+test("manually retrying a failed image does not skip an earlier image in backoff", () => {
+    const chapter = urls(4);
+    const h = makeQueue(chapter, {
+        getResponseStatus: url => url === chapter[1] ? 404 : 503,
+    });
+    h.queue.start();
+    h.images[0].emit("error");
+    h.images[1].emit("error");
+    assert.equal(h.queue.retry(1), true);
+    h.clock.advance(300);
+    h.images[2].emit("load");
+    assert.equal(h.images[4].src, chapter[1]);
+    h.images[3].emit("load");
+    assert.equal(h.images[5].src, chapter[0]);
 });
