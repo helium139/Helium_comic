@@ -2,7 +2,8 @@
     const key = 'helium:age-session:v2';
     const inactivityMs = 30 * 60 * 1000;
     let lastActive = 0, gateOpen = false;
-    const eligiblePage = ['/', '/index.html', '/manga.html', '/chapter.html'].includes(location.pathname) ||
+    const commentsPage = ['/comments/', '/comments/index.html'].includes(location.pathname);
+    const eligiblePage = commentsPage || ['/', '/index.html', '/manga.html', '/chapter.html'].includes(location.pathname) ||
         /^\/manga\/[^/]+(?:\/chapter\/[^/]+)?\/?$/.test(location.pathname);
     if (!eligiblePage) {
         globalThis.heliumAgeGateReady = Promise.resolve();
@@ -33,11 +34,11 @@
                     <button type="button" data-age-accept>Tôi đã đủ 18 tuổi</button>
                     <button type="button" data-age-decline>Tôi chưa đủ 18 tuổi</button>
                 </div>
-                <aside class="age-gate__notice" aria-label="Lưu ý quảng cáo">
+                ${commentsPage ? '' : `<aside class="age-gate__notice" aria-label="Lưu ý quảng cáo">
                     <strong>LƯU Ý TRƯỚC KHI ĐỌC</strong>
                     <p><b>CLICK vào vị trí bất kỳ 3 lần</b> để <b>LOAD hết quảng cáo</b>,
                         rồi đọc truyện bình thường.</p>
-                </aside>`;
+                </aside>`}`;
             dialog.addEventListener('cancel', event => event.preventDefault());
             dialog.querySelector('[data-age-accept]').addEventListener('click', event => {
                 event.stopPropagation();

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Bình luận truyện · HeliumTG</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/assets/css/homepage.css">
+  <link rel="stylesheet" href="/assets/css/age-gate.css">
+  <script src="/assets/js/age-gate.js"></script>
+</head>
+<body>
+  <main class="comic-detail-container">
+    <nav aria-label="Điều hướng bình luận">
+      <a id="comments-back" href="/">Quay về trang chủ</a>
+      <a id="comments-login" href="/login/" hidden>Đăng nhập</a>
+    </nav>
+    <h1 class="section-heading">Bình luận truyện</h1>
+    <p id="comments-error" role="status" hidden></p>
+    <section id="comments-thread" class="comic-comments-section" aria-label="Bình luận" hidden>
+      <div class="comment-box">
+        <div class="comment-textarea">
+          <textarea id="comment-input" aria-label="Nội dung bình luận" placeholder="Nội dung bình luận"></textarea>
+          <button id="send-comment" class="btn-send-comment" type="button" aria-label="Gửi bình luận">➤</button>
+        </div>
+      </div>
+      <div class="comments-list" id="comments-list"></div>
+    </section>
+  </main>
+  <script type="module" src="/assets/js/comments-page.js"></script>
+</body>
+</html>
