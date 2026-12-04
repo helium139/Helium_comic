@@ -2320,6 +2320,31 @@
                     "15.jpg",
                     "16.webp"
                 ]
+            },
+            {
+                "id": 56,
+                "title": "Chap 56",
+                "createAt": "2026-12-04T13:39:48.604Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/toi-co-the-nhin-thay-thong-so-cua-cau/chap56/_revision-1796391588534-1059920017",
+                "pages": 16,
+                "images": [
+                    "1.webp",
+                    "2.webp",
+                    "3.webp",
+                    "4.jpg",
+                    "5.webp",
+                    "6.webp",
+                    "7.webp",
+                    "8.jpg",
+                    "9.jpg",
+                    "10.webp",
+                    "11.webp",
+                    "12.webp",
+                    "13.webp",
+                    "14.webp",
+                    "15.webp",
+                    "16.webp"
+                ]
             }
         ],
         "isRawCaughtUp": false
