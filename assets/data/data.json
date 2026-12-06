@@ -12880,6 +12880,23 @@
                     "14.jpg",
                     "15.jpg"
                 ]
+            },
+            {
+                "id": 11,
+                "title": "Chap 11",
+                "createAt": "2026-12-06T15:45:19.393Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/way-of-practice/chap11/_revision-1796571919301-1495769720",
+                "pages": 8,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg",
+                    "6.jpg",
+                    "7.jpg",
+                    "8.jpg"
+                ]
             }
         ],
         "isRawCaughtUp": true
