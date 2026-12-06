@@ -414,6 +414,15 @@
       "cover_width": 480,
       "cover_height": 696,
       "image_sha256": "79759019ebb50b95c825eec8f6f99663864d23205bd27c86a901d68d143a88ec"
+    },
+    "can-ho-ay-nang": {
+      "url": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/can-ho-ay-nang/cover-7b0c8a8d-c7ba-453e-a467-0ba51d9f1276.webp",
+      "etag": "\"4a36b3faafcb30e4062b80949062a017\"",
+      "last_modified": "Sun, 06 Dec 2026 12:12:29 GMT",
+      "cover_sha256": "002a493ed0487e2674b0bd774decca6a1cab89f783bb2674214c22f85d839728",
+      "cover_width": 960,
+      "cover_height": 1392,
+      "image_sha256": "d02b781d34936dfb68967f01ac660f572e79bba96025f10521a6f1ce702bfb1e"
     }
   }
 }
