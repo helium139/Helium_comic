@@ -20054,7 +20054,26 @@
         "team": "HeliumTG",
         "adminPick": true,
         "pickOrder": 10,
-        "chapters": [],
+        "chapters": [
+            {
+                "id": 1,
+                "title": "Chap 0 Giới Thiệu",
+                "createAt": "2026-12-06T13:21:10.277Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/khac-che-hoan-hao/chap1/_revision-1796563270119-3665409337",
+                "pages": 9,
+                "images": [
+                    "1.webp",
+                    "2.webp",
+                    "3.webp",
+                    "4.webp",
+                    "5.webp",
+                    "6.webp",
+                    "7.webp",
+                    "8.webp",
+                    "9.webp"
+                ]
+            }
+        ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/khac-che-hoan-hao/cover-f4ffe3de-86be-4385-951b-8ab5f49fed09.webp"
     }
 }
