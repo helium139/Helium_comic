@@ -12825,8 +12825,8 @@
             "Ngược Tâm U Ám"
         ],
         "description": "Nam chính sinh ra trong một gia tộc pháp sư trừ tà nổi tiếng. Sau tám năm xa cách, anh gặp lại mối tình đầu Song Hyeon tại lễ cưới của anh ấy, đồng thời tái ngộ Seong Hwa, người em họ của Song Hyeon.\nSeong Hwa đã thầm yêu nam chính suốt nhiều năm. Biết anh vẫn chưa thể buông bỏ Song Hyeon, cậu quyết định lợi dụng gương mặt có nhiều nét tương đồng với người ấy để lên giường cùng anh.\nHai người dần bị đối phương thu hút, tình cảm cũng theo đó mà nảy nở. Thế nhưng, nam chính lại che giấu Seong Hwa một lý do chí mạng khiến cậu tuyệt đối không được phép yêu mình...",
-        "adminPick": true,
-        "pickOrder": 1,
+        "adminPick": false,
+        "pickOrder": 999,
         "chapters": [
             {
                 "id": 1,
@@ -15741,7 +15741,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 2,
+        "pickOrder": 1,
         "chapters": [
             {
                 "id": 1,
@@ -16128,7 +16128,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 3,
+        "pickOrder": 2,
         "chapters": [
             {
                 "id": 1,
@@ -17591,7 +17591,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 4,
+        "pickOrder": 3,
         "chapters": [
             {
                 "id": 1,
@@ -17953,7 +17953,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 5,
+        "pickOrder": 4,
         "chapters": [
             {
                 "id": 1,
@@ -18268,7 +18268,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 6,
+        "pickOrder": 5,
         "chapters": [
             {
                 "id": 1,
@@ -18611,7 +18611,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 7,
+        "pickOrder": 6,
         "chapters": [
             {
                 "id": 1,
@@ -18800,7 +18800,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 8,
+        "pickOrder": 7,
         "chapters": [
             {
                 "id": 1,
@@ -19069,7 +19069,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 9,
+        "pickOrder": 8,
         "chapters": [
             {
                 "id": 1,
@@ -19546,7 +19546,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 10,
+        "pickOrder": 9,
         "chapters": [
             {
                 "id": 1,
@@ -19921,5 +19921,29 @@
         "pickOrder": 999,
         "chapters": [],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/tets/cover-94e8331a-757d-4fee-be17-ffbba7b53a0c.webp"
+    },
+    "can-ho-ay-nang": {
+        "title": "Căn Hộ Đầy Nắng",
+        "original_title": "양지바른 오피스텔",
+        "author": "남의집오리",
+        "status": "Ongoing",
+        "description": "Chủ căn hộ × Pháp sư vướng lời đồn dâm đãng\n\n“Trong căn hộ ấy đang diễn ra những chuyện đồi trụy.”\n\nMọi lời đồn đều bắt đầu từ căn hộ của người thuê mới, Yi Dam. Woo Joon, chủ tòa nhà, đích thân đến tìm anh để làm rõ sự việc. Sau cánh cửa vừa mở, thứ chờ đón anh là một pháp sư có vẻ đẹp khiến người ta không khỏi xót xa.\n\nWoo Joon vừa mất cảnh giác trước gương mặt ấy thì Yi Dam bất ngờ nhào tới, mang theo cơn giận lạnh buốt và hơi thở nóng rực.",
+        "tags": [
+            "Công Dịu Dàng",
+            "Công Đẹp Trai",
+            "Thụ Lạnh Nhạt",
+            "Thụ Quyến Rũ",
+            "Thụ Đoan Chính",
+            "Hiện Đại",
+            "Sống Chung",
+            "Nặng Đô"
+        ],
+        "isRawCaughtUp": true,
+        "teamId": "heliumtg",
+        "team": "HeliumTG",
+        "adminPick": true,
+        "pickOrder": 10,
+        "chapters": [],
+        "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/can-ho-ay-nang/cover-7b0c8a8d-c7ba-453e-a467-0ba51d9f1276.webp"
     }
 }
