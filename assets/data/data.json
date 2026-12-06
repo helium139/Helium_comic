@@ -15740,8 +15740,8 @@
         "isRawCaughtUp": true,
         "teamId": "heliumtg",
         "team": "HeliumTG",
-        "adminPick": true,
-        "pickOrder": 1,
+        "adminPick": false,
+        "pickOrder": 999,
         "chapters": [
             {
                 "id": 1,
@@ -16128,7 +16128,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 2,
+        "pickOrder": 1,
         "chapters": [
             {
                 "id": 1,
@@ -17591,7 +17591,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 3,
+        "pickOrder": 2,
         "chapters": [
             {
                 "id": 1,
@@ -17953,7 +17953,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 4,
+        "pickOrder": 3,
         "chapters": [
             {
                 "id": 1,
@@ -18268,7 +18268,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 5,
+        "pickOrder": 4,
         "chapters": [
             {
                 "id": 1,
@@ -18611,7 +18611,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 6,
+        "pickOrder": 5,
         "chapters": [
             {
                 "id": 1,
@@ -18800,7 +18800,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 7,
+        "pickOrder": 6,
         "chapters": [
             {
                 "id": 1,
@@ -19069,7 +19069,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 8,
+        "pickOrder": 7,
         "chapters": [
             {
                 "id": 1,
@@ -19546,7 +19546,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 9,
+        "pickOrder": 8,
         "chapters": [
             {
                 "id": 1,
@@ -19942,7 +19942,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 10,
+        "pickOrder": 9,
         "chapters": [
             {
                 "id": 1,
@@ -20012,5 +20012,49 @@
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/can-ho-ay-nang/cover-7b0c8a8d-c7ba-453e-a467-0ba51d9f1276.webp"
+    },
+    "khac-che-hoan-hao": {
+        "title": "Khắc Chế Hoàn Hảo",
+        "original_title": "퍼펙트 카운터",
+        "author": "도남&도루|",
+        "status": "Ongoing",
+        "description": "Trong một tương lai gần, zombie hoành hành khắp nơi. Nine, một cậu bé lớn lên trong trại trẻ mồ côi, lọt vào mắt xanh của một vị khách quyền quý tên Clemens và được anh nhận nuôi.\n\nClemens là một người đàn ông thanh cao, lịch thiệp, cứ như thể anh sống ở một thế giới khác, cách xa cõi đời đã lụi tàn quá nửa này. Thế nhưng anh mắc chứng ưa sạch sẽ đến cực đoan, hễ gặp thứ gì bẩn thỉu là rùng mình ghê tởm. Chẳng ai biết được anh thực sự nghĩ gì.\n\nClemens dường như dành cho Nine sự tử tế mà cậu chưa từng nhận được trong đời. Nine dần mở lòng với anh, cho đến khi cậu nhận ra mình được nuôi dạy để trở thành một chiến binh chuyên tiêu diệt zombie.\n\nBị Clemens kiểm soát từng mặt trong cuộc sống, Nine vùng lên chống trả bằng bạo lực.\n\nRốt cuộc, hai người sẽ đi đến đâu?",
+        "tags": [
+            "Bl",
+            "Tuyển Tập Truyện Ngắn",
+            "Công Cáu Kỉnh",
+            "Công Hung Bạo",
+            "Công Đẹp Trai",
+            "Công Nhỏ Tuổi Hơn",
+            "Công Cao To Vạm Vỡ",
+            "Công Có Năng Lực",
+            "Công Còn Trinh",
+            "Thụ Đẹp Trai",
+            "Thụ Cuồng Kiểm Soát",
+            "Thụ Tài Phiệt",
+            "Thụ Nhảy Cảm",
+            "Thụ Ở Thế Thống Trị",
+            "Thụ Máu Lạnh",
+            "Thụ Ranh Mãnh",
+            "Thụ Có Năng Lực",
+            "Thụ Lớn Tuổi Hơn",
+            "Gia Đình Không Cùng Huyết Thông",
+            "Giả Tưởng",
+            "Zombie",
+            "Tận Thế",
+            "Chiến Đấu",
+            "Quan Hệ Chủ Tớ",
+            "Vừa Yêu Vừa Hận",
+            "Thụ Nuôi Công Từ Nhỏ",
+            "Sống Chung",
+            "Quan Hệ Thù Ghét"
+        ],
+        "isRawCaughtUp": true,
+        "teamId": "heliumtg",
+        "team": "HeliumTG",
+        "adminPick": true,
+        "pickOrder": 10,
+        "chapters": [],
+        "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/khac-che-hoan-hao/cover-f4ffe3de-86be-4385-951b-8ab5f49fed09.webp"
     }
 }
