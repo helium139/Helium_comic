@@ -423,6 +423,15 @@
       "cover_width": 960,
       "cover_height": 1392,
       "image_sha256": "d02b781d34936dfb68967f01ac660f572e79bba96025f10521a6f1ce702bfb1e"
+    },
+    "khac-che-hoan-hao": {
+      "url": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/khac-che-hoan-hao/cover-f4ffe3de-86be-4385-951b-8ab5f49fed09.webp",
+      "etag": "\"09f74baa88c02419976dec59471e4f1b\"",
+      "last_modified": "Sun, 06 Dec 2026 13:20:14 GMT",
+      "cover_sha256": "ba9cfef76dd5fb404696b9df07a2a9e58f8382e3ebbc988311cd8793d8a8f912",
+      "cover_width": 720,
+      "cover_height": 720,
+      "image_sha256": "df5894c4af4d9a86d1d459bfc66c9ced7426ecd245d33c6ea5b035cf13020859"
     }
   }
 }
