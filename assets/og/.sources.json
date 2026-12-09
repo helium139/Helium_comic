@@ -423,6 +423,15 @@
       "cover_width": 720,
       "cover_height": 720,
       "image_sha256": "df5894c4af4d9a86d1d459bfc66c9ced7426ecd245d33c6ea5b035cf13020859"
+    },
+    "buoc-ngoat-new-turn": {
+      "url": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/buoc-ngoat-new-turn/cover-6e419ddc-6779-4d19-ab66-930d3f034697.webp",
+      "etag": "\"d7ced980224edc57f95dc41768e29a3e\"",
+      "last_modified": "Wed, 09 Dec 2026 13:15:15 GMT",
+      "cover_sha256": "d12c4a9e53a3da740949da51e6bd79fe3bb276827c227cbc1eb9d5812eb00d68",
+      "cover_width": 720,
+      "cover_height": 720,
+      "image_sha256": "987dc3489d5f72fba20f25932ae11ee19aa0e735642a535566fca5383a8b3678"
     }
   }
 }
