@@ -16228,8 +16228,8 @@
         "isRawCaughtUp": true,
         "teamId": "heliumtg",
         "team": "HeliumTG",
-        "adminPick": true,
-        "pickOrder": 1,
+        "adminPick": false,
+        "pickOrder": 999,
         "chapters": [
             {
                 "id": 1,
@@ -17692,7 +17692,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 2,
+        "pickOrder": 1,
         "chapters": [
             {
                 "id": 1,
@@ -18069,7 +18069,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 3,
+        "pickOrder": 2,
         "chapters": [
             {
                 "id": 1,
@@ -18384,7 +18384,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 4,
+        "pickOrder": 3,
         "chapters": [
             {
                 "id": 1,
@@ -18804,7 +18804,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 5,
+        "pickOrder": 4,
         "chapters": [
             {
                 "id": 1,
@@ -19060,7 +19060,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 6,
+        "pickOrder": 5,
         "chapters": [
             {
                 "id": 1,
@@ -19608,7 +19608,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 7,
+        "pickOrder": 6,
         "chapters": [
             {
                 "id": 1,
@@ -20136,7 +20136,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 8,
+        "pickOrder": 7,
         "chapters": [
             {
                 "id": 1,
@@ -20515,7 +20515,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 9,
+        "pickOrder": 8,
         "chapters": [
             {
                 "id": 1,
@@ -20626,7 +20626,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 10,
+        "pickOrder": 9,
         "chapters": [
             {
                 "id": 1,
@@ -20728,5 +20728,30 @@
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/khac-che-hoan-hao/cover-f4ffe3de-86be-4385-951b-8ab5f49fed09.webp"
+    },
+    "buoc-ngoat-new-turn": {
+        "title": "Bước Ngoặt (New Turn)",
+        "original_title": "뉴 턴(New turn)",
+        "author": "오광",
+        "status": "Ongoing",
+        "description": "Isaac đảm nhận vị trí bass cho một ban nhạc vô danh.\nKhông may, ngay sát vòng loại cuộc thi ban nhạc, thành viên chơi guitar lại bị chấn thương.\nĐúng lúc định buông xuôi màn trình diễn, Isaac phát hiện anh chàng mới chuyển đến nhà bên cạnh chính là cựu thành viên của một ban nhạc nổi tiếng.\nNghĩ đây là cơ hội trời ban, Isaac liền ngỏ lời mời người hàng xóm làm tay guitar tạm thời.\nNào ngờ người vốn được cậu ngưỡng mộ hết mực lại đòi hỏi ở cậu một đêm mặn nồng.",
+        "tags": [
+            "Bl",
+            "Hiện Đại",
+            "Tình Dục Nảy Sinh Tình Cảm",
+            "Thụ Xữ Nam",
+            "Công Lãnh Đạm",
+            "Công Chiếm Hữu",
+            "Công Mỹ Nhân",
+            "Thụ Khó Ở",
+            "Thụ Mỹ Nhân"
+        ],
+        "isRawCaughtUp": true,
+        "teamId": "heliumtg",
+        "team": "HeliumTG",
+        "adminPick": true,
+        "pickOrder": 10,
+        "chapters": [],
+        "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/buoc-ngoat-new-turn/cover-6e419ddc-6779-4d19-ab66-930d3f034697.webp"
     }
 }
