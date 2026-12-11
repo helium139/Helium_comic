@@ -16790,6 +16790,21 @@
                     "9.jpg",
                     "10.jpg"
                 ]
+            },
+            {
+                "id": 11,
+                "title": "Chap 11 - Lời Xin Lỗi Muộn Màng (H)",
+                "createAt": "2026-12-11T13:15:41.222Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/shoegazing-khuc-ca-cui-au/chap11/_revision-1796994940522-809356528",
+                "pages": 6,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg",
+                    "6.webp"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/shoegazing-khuc-ca-cui-au/cover-c69d4e11-60b4-43df-9435-b381df3ddb81.webp"
