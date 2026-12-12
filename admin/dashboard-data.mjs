@@ -54,7 +54,7 @@ export function buildDashboardModel(staff, catalogue, teams, requestedScope, now
         }
         mangas.push({ slug, manga, team, chapterCount: chapters.length, latestChapter, latestDate });
     }
-    mangas.sort((a, b) => String(a.manga.title).localeCompare(String(b.manga.title), "vi"));
+    mangas.sort((a, b) => String(a.manga.title).localeCompare(String(b.manga.title), "vi") || a.slug.localeCompare(b.slug, "en"));
     return {
         scope, scopeName: allTeams ? "All Teams" : byId.get(scope).name,
         month, mangaCount: mangas.length, monthlyChapters, invalidDates, mangas

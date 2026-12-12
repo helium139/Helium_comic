@@ -70,7 +70,10 @@ export function createTeamsPage({staff, dom=document, listTeams, createTeam, sav
     async function reload() {
         const [nextTeams,nextLeaders,nextMangas]=await Promise.all([listTeams(),listLeaders(),listMangas?listMangas():Promise.resolve(null)]);
         if(!Array.isArray(nextLeaders))throw new Error('Authority trả về danh sách leader không hợp lệ.');
-        teams=nextTeams;leaders=nextLeaders;catalogue=nextMangas&&typeof nextMangas==='object'?nextMangas:null;render();content.hidden=false;
+        teams=nextTeams;leaders=nextLeaders;
+        const createSection = createForm.closest?.('section');
+        if (createSection) createSection.hidden = teams.length === 1 && teams[0].id === 'heliumtg';
+        catalogue=nextMangas&&typeof nextMangas==='object'?nextMangas:null;render();content.hidden=false;
     }
     async function runMutation(action,success) {
         if(busy)return;
@@ -112,7 +115,9 @@ export function createTeamsPage({staff, dom=document, listTeams, createTeam, sav
             const name=dom.createElement('input');name.name='name';name.value=team.name;name.maxLength=120;name.required=true;
             const avatar=dom.createElement('input');avatar.name='avatar';avatar.type='file';avatar.accept='image/jpeg,image/png,image/webp,image/gif,image/avif';
             const description=dom.createElement('textarea');description.name='description';description.value=team.description||'';description.maxLength=500;
-            const active=dom.createElement('input');active.name='active';active.type='checkbox';active.checked=team.active!==false;
+            const canonicalOnly = teams.length === 1 && team.id === 'heliumtg';
+            name.readOnly = canonicalOnly;
+            const active=dom.createElement('input');active.name='active';active.type='checkbox';active.checked=team.active!==false;active.disabled=canonicalOnly;
             for(const [labelText,input] of [['Tên hiển thị',name],['Ảnh đại diện',avatar],['Mô tả',description]]) {
                 const label=dom.createElement('label');label.textContent=labelText;label.appendChild(input);form.appendChild(label);
             }

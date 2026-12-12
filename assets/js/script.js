@@ -4,38 +4,33 @@ import { renderMangaCard, rawBadge } from "./manga-card.js";
 import { mangaUrl } from "./routes.js";
 import { loadPopularity } from "./popularity.js";
 
+import { mountCataloguePagination } from './catalogue-pagination.mjs';
+import { latestCatalogueEntries, matchesCatalogueSearch } from './catalogue-listing.mjs';
+
 let mangas = [];
-let mangaData = {};
+const list = document.getElementById('comic-list');
+const searchInput = document.getElementById('search-input');
+const listStatus = document.getElementById('catalogue-status');
 
-let currentPage = 1;
-const perPage =
-window.innerWidth <= 768
-? 10
-: 12;
-
-function renderComics() {
-
-    const container =
-        document.getElementById("comic-list");
-
-    container.innerHTML = "";
-
-
-    const showMangas =
-        mangas.slice(
-            0,
-            currentPage * perPage
-        );
-
-
-    showMangas.forEach(([slug, manga]) => {
-
-        container.innerHTML += renderMangaCard(slug, manga);
+fetch("/assets/data/data.json").then(response => {
+    if (!response.ok) throw new Error('Catalogue unavailable');
+    return response.json();
+}).then(data => {
+    mangas = latestCatalogueEntries(data);
+    mountCataloguePagination({
+        nav: document.getElementById('catalogue-pagination'),
+        controls: { q: { input: searchInput, fallback: '' } },
+        getEntries: () => mangas.filter(([, manga]) => matchesCatalogueSearch(manga, searchInput.value)),
+        render(items, total) {
+            list.innerHTML = items.map(([slug, manga]) => renderMangaCard(slug, manga)).join('');
+            listStatus.textContent = total ? total + ' bộ truyện' : 'Không tìm thấy truyện.';
+        }
     });
-
-
-    checkViewMore();
-}
+    renderAdminPicks(data);
+    loadHotComics(data);
+}).catch(() => {
+    listStatus.textContent = 'Chưa thể tải danh sách truyện. Vui lòng thử lại sau.';
+});
 
 async function loadHotComics(data) {
     const container = document.getElementById("hot-comic-list");
@@ -48,60 +43,6 @@ async function loadHotComics(data) {
         container.innerHTML = '<p class="ranking-message" role="status">Chưa thể tải bảng xếp hạng. Vui lòng thử lại sau.</p>';
     }
 }
-
-function checkViewMore(){
-
-    const button =
-        document.querySelector(
-            ".view-more-button"
-        );
-
-
-    if(
-        currentPage * perPage
-        >= mangas.length
-    ){
-
-        button.style.display = "none";
-
-    }
-
-    else{
-
-        button.style.display = "block";
-
-    }
-
-}
-
-fetch("/assets/data/data.json", {cache:"no-store"})
-  .then(res => res.json())
-  .then(data => {
-
-    mangaData = data;
-
-    renderAdminPicks(data);
-
-    mangas = Object.entries(data);
-
-    mangas.sort(([,a],[,b]) => {
-
-        const aChapters = Array.isArray(a.chapters) ? a.chapters : [];
-        const bChapters = Array.isArray(b.chapters) ? b.chapters : [];
-        const aLast = aChapters.at(-1);
-        const bLast = bChapters.at(-1);
-        const aTime = Date.parse(aLast?.createAt) || 0;
-        const bTime = Date.parse(bLast?.createAt) || 0;
-        return bTime - aTime;
-
-    });
-
-    renderComics();
-    loadHotComics(data);
-   });    
-
-
-
 
 const menuToggleBtn = document.getElementById("menuToggleBtn");
 const menuCloseBtn = document.getElementById("menuCloseBtn");
@@ -152,36 +93,6 @@ themeLightBtn.addEventListener("click", () => setTheme("light"));
 themeDarkBtn.addEventListener("click", () => setTheme("dark"));
 
 
-// ================= XỬ LÝ NÚT XEM THÊM ================= //
-document
-.getElementById("viewMoreLastest")
-.addEventListener(
-    "click",
-    () => {
-
-        document
-.getElementById("viewMoreLastest")
-.onclick=()=>{
-
-    currentPage++;
-
-    renderComics();
-
-    document
-    .querySelector("#comic-list")
-    .scrollIntoView({
-
-        behavior:"smooth",
-
-        block:"end"
-
-    });
-
-};
-
-    }
-);
-// ================= xử lý sort tim kiem ================= //
 function handleSearch(){
 
     const keyword =
@@ -250,9 +161,7 @@ function handleSearch(){
 
 
         const latest =
-            manga.chapters[
-                manga.chapters.length - 1
-            ];
+            manga.chapters?.at(-1);
 
 
         resultBox.innerHTML +=
@@ -272,7 +181,7 @@ function handleSearch(){
                 </h4>
 
                 <p>
-                    ${latest.title}
+                    ${latest?.title ?? ''}
                 </p>
 
             </div>

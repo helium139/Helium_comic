@@ -9,7 +9,7 @@ export function getUpdateTime(manga) {
 }
 
 export function sortTeamManga(entries) {
-    return [...entries].sort((a, b) => getUpdateTime(b[1]) - getUpdateTime(a[1]));
+    return [...entries].sort((a, b) => getUpdateTime(b[1]) - getUpdateTime(a[1]) || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
 }
 
 export const validTeamId = id => typeof id === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id);

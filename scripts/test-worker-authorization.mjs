@@ -38,14 +38,14 @@ const input = (slug = 'own') => ({
 const manga = teamId => ({ ...input(), teamId, adminPick: true, pickOrder: 3, customGlobalFlag: true,
     chapters: [{ id: 0, title: 'Prologue', pages: 1, folder: 'https://images.test/own/chap0', createAt: '2026-01-01T00:00:00.000Z' }] });
 
-function harness({ failList = false, fetchMode, githubTimeoutMs = 30_000, r2TimeoutMs = 30_000 } = {}) {
+function harness({ registry = teams, r2Binding, failList = false, fetchMode, githubTimeoutMs = 30_000, r2TimeoutMs = 30_000 } = {}) {
     let catalogue = { own: manga('heliumtg'), other: manga('other-team'), legacy: { ...manga('heliumtg'), teamId: undefined } };
     const objects = new Map();
     const operations = [], commits = [], logs = [], requests = [];
     let rejectSave = false, failDelete = false, revision = 1;
     let objectRevision = 0;
     const r2Calls = { get: 0, head: 0, put: 0, list: 0, delete: 0 };
-    const BUCKET = {
+    const BUCKET = r2Binding || {
         async put(key, value, options = {}) {
             r2Calls.put++;
             operations.push(['put', key]);
@@ -106,7 +106,7 @@ function harness({ failList = false, fetchMode, githubTimeoutMs = 30_000, r2Time
                 commits.push(body);
                 return Response.json({ content: { sha: `sha-${revision}` } });
             }
-            const data = new URL(url).pathname.endsWith('/teams.json') ? teams : catalogue;
+            const data = new URL(url).pathname.endsWith('/teams.json') ? registry : catalogue;
             if (options.headers.Accept === 'application/vnd.github.raw+json') {
                 const etag = `"data-${revision}"`;
                 if (options.headers['If-None-Match'] === etag) return new Response(null, { status: 304, headers: { ETag: etag } });
@@ -1125,3 +1125,139 @@ test('concurrent revision recovery publishes only one chapter', {
 
     assert.ok(h.objects.has(loser.key));
 });
+
+
+test('single-team registry rejects creating teams or changing the canonical identity', async () => {
+    const h = harness({registry: [teams[0]]});
+    assert.equal((await h.call('/new-team', {id:'retired-team', name:'Retired', slug:'retired-team'})).status,409);
+    assert.equal((await h.call('/edit-team', {id:'heliumtg', active:false})).status,409);
+    assert.equal((await h.call('/edit-team', {id:'heliumtg', name:'Different'})).status,409);
+    assert.equal(h.commits.length,0);
+    assert.equal((await h.call('/edit-team', {id:'heliumtg', description:'Updated bio'})).status,200);
+});
+
+
+test('upload configuration is checked before all four R2 write paths', async () => {
+    const forms = [
+        () => upload('own/chap1'),
+        () => upload('own', 'cover.jpg'),
+        () => upload(undefined, 'avatar.jpg', { kind: 'team-avatar', teamId: 'heliumtg' }),
+        stageForm
+    ];
+    const invalid = [undefined, '', 'not-a-url', 'http://images.test', 'https://user@images.test',
+        'https://images.test/?query=1', 'https://images.test/#fragment', 'https://images.test/?', 'https://images.test/#'];
+    for (const createForm of forms) {
+        for (const url of invalid) {
+            const h = harness();
+            h.env.R2_PUBLIC_URL = url;
+            const response = await h.call('/upload', createForm());
+            assert.equal(response.status, 503);
+            assert.equal((await response.json()).message, 'Image storage is not configured');
+            assert.equal(h.r2Calls.put, 0);
+            assert.equal(h.objects.size, 0);
+        }
+        const h = harness();
+        delete h.env.BUCKET;
+        assert.equal((await h.call('/upload', createForm())).status, 503);
+        assert.equal(h.r2Calls.put, 0);
+    }
+});
+
+test('upload and publication timeouts log fixed labels without committing or retrying', { timeout: 5000 }, async () => {
+    const h = harness({ r2TimeoutMs: 20 });
+    let attempts = 0;
+    const put = h.BUCKET.put;
+    h.BUCKET.put = () => { attempts++; return new Promise(() => {}); };
+    const slow = await h.call('/upload', upload('own/chap1'));
+    assert.equal(slow.status, 503);
+    assert.equal(attempts, 1);
+    assert.equal(h.objects.size, 0);
+    assert.equal(h.logs.find(entry => entry.route === '/upload').timeoutOperation, 'R2 chapter image upload');
+
+    h.BUCKET.put = put;
+    const uploaded = await (await h.call('/upload', upload('own/chap1'))).json();
+    const get = h.BUCKET.get;
+    h.BUCKET.get = key => key === uploaded.key ? new Promise(() => {}) : get(key);
+    const publish = await h.call('/new-chapter', {
+        manga: 'own', chapterNumber: 1, title: 'Ch 1', imageCount: 1, images: [uploaded.key.split('/').pop()]
+    });
+    assert.equal(publish.status, 503);
+    assert.equal(h.logs.find(entry => entry.route === '/new-chapter' && entry.outcome === 'timeout').timeoutOperation, 'R2 image read');
+    assert.equal(h.commits.length, 0);
+    assert.equal(h.objects.has(uploaded.key), true);
+    assert.doesNotMatch(JSON.stringify(h.logs), /PRIVATE_SECRET|PRIVATE_GITHUB_ERROR/);
+});
+
+test('production CMS config declares the approved public image host', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const config = await readFile(new URL('../worker/source/wrangler.toml', import.meta.url), 'utf8');
+    const variables = config.split(/^\[/m).find(section => section.startsWith('vars]'));
+    assert.match(variables, /^R2_PUBLIC_URL = "https:\/\/pub-a0cc60d51c6e4ebab81ee134d3dada9e\.r2\.dev"\r?$/m);
+});
+
+if (process.env.CMS_STAGE_MINIFLARE) {
+    test('isolated Miniflare R2 staging publishes and serves a chapter with either team registry', async () => {
+        const { Miniflare, convertV4MiniflareOptions } = createRequire(import.meta.url)(process.env.CMS_STAGE_MINIFLARE);
+        const options = {
+            compatibilityDate: '2026-10-19', modules: true, r2Buckets: { BUCKET: 'cms-upload-isolated' },
+            script: 'export default { async fetch(request, env) { const image = await env.BUCKET.get(new URL(request.url).pathname.slice(1)); return image ? new Response(image.body, { headers: { "Content-Type": image.httpMetadata.contentType } }) : new Response(null, {status: 404}); } }'
+        };
+        const miniflare = new Miniflare(convertV4MiniflareOptions ? convertV4MiniflareOptions(options) : options);
+        const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jPKcAAAAASUVORK5CYII=', 'base64');
+        const uploadPng = () => {
+            const form = new FormData();
+            form.set('folder', 'own/chap1');
+            form.set('filename', '1.png');
+            form.set('file', new Blob([png], {type:'image/png'}), '1.png');
+            return form;
+        };
+        const multipleTeams = [teams[0], ...['testteam','testeam2','te-t','te-t-thu','chapter-1']
+            .map(id => ({id, slug:id, name:id, active:true}))];
+        try {
+            const bucket = await miniflare.getR2Bucket('BUCKET');
+            for (const registry of [multipleTeams, [teams[0]]]) {
+                let putCalls = 0;
+                const r2Binding = {
+                    put: async (key, body, options) => {
+                        putCalls++;
+                        const bytes = body instanceof ReadableStream ? await new Response(body).arrayBuffer() : body;
+                        return bucket.put(key, bytes, options);
+                    },
+                    get: key => bucket.get(key), head: key => bucket.head(key),
+                    list: options => bucket.list(options), delete: keys => bucket.delete(keys)
+                };
+                const h = harness({registry, r2Binding});
+                for (const url of [undefined, 'http://images.test']) {
+                    h.env.R2_PUBLIC_URL = url;
+                    assert.equal((await h.call('/upload', uploadPng(), admin)).status, 503);
+                    assert.equal(putCalls, 0);
+                    assert.equal((await bucket.list()).objects.length, 0);
+                }
+                h.env.R2_PUBLIC_URL = 'https://images.test';
+                assert.equal((await h.call('/upload', uploadPng(), null)).status, 401);
+                assert.equal((await h.call('/upload', uploadPng(), ordinary)).status, 403);
+                assert.equal(putCalls, 0);
+                const uploadResponse = await h.call('/upload', uploadPng(), admin);
+                assert.equal(uploadResponse.status, 200, JSON.stringify(h.logs));
+                const image = await uploadResponse.json();
+                assert.equal(image.url, 'https://images.test/' + image.key);
+                const preview = await miniflare.dispatchFetch(image.url);
+                assert.equal(preview.status, 200);
+                assert.equal(preview.headers.get('content-type'), 'image/png');
+                assert.deepEqual(Buffer.from(await preview.arrayBuffer()), png);
+                const response = await h.call('/new-chapter', {manga:'own', chapterNumber:1, title:'Staging', imageCount:1,
+                    images:[image.key.split('/').at(-1)]}, admin);
+                assert.equal(response.status, 200);
+                assert.equal(h.commits.length, 1);
+                const chapter = h.catalogue().own.chapters.find(ch => ch.id === 1);
+                const published = await miniflare.dispatchFetch(chapter.folder + '/' + chapter.images[0]);
+                assert.deepEqual(Buffer.from(await published.arrayBuffer()), png);
+                const keys = (await bucket.list()).objects.map(object => object.key);
+                await bucket.delete(keys);
+                assert.equal((await bucket.list()).objects.length, 0);
+            }
+        } finally {
+            await miniflare.dispose();
+        }
+    });
+}

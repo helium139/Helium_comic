@@ -1,4 +1,4 @@
-import { authenticatedFetch } from "./authenticated-fetch.js";
+import { authenticatedFetch, CmsRequestError } from "./authenticated-fetch.js";
 import { MAX_CHAPTER_JPEG_CONVERSION_SIZE, prepareImage } from "./image-conversion.js";
 
 // Temporary opt-in diagnostics: set window.HELIUM_WEBP_DEBUG = true in the CMS console.
@@ -93,7 +93,10 @@ export async function uploadImage(
 
         }
 
-    ); } catch { throw new Error(`Image upload failed: ${sourceName}`); }
+    ); } catch (error) {
+        if (error instanceof CmsRequestError) throw error;
+        throw new Error(`Image upload failed: ${sourceName}`);
+    }
 
     const json = await res.json();
 

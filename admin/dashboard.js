@@ -1,3 +1,4 @@
+import { pageURL } from "../assets/js/catalogue-pagination.mjs";
 import { paginateMangas, renderPagination } from "./pagination.mjs";
 import { createDashboardAnalytics } from "./view-analytics.js";
 import { requireStaff } from "../assets/js/adminGuard.js";
@@ -21,7 +22,7 @@ try {
     const analytics = createDashboardAnalytics({ staff: currentStaff, teams, catalogue });
     const filter = document.getElementById("dashboard-team");
     const isAdmin = currentStaff.role === "admin";
-    let mangaPage = 1;
+    let mangaPage = new URL(location.href).searchParams.get("page") || 1;
     let scope = getDashboardScope(currentStaff, "heliumtg", teams);
     document.getElementById("dashboard-title").textContent = isAdmin ? "Admin Dashboard" : "Team Dashboard";
 
@@ -49,6 +50,10 @@ try {
             try {
                 scope = getDashboardScope(currentStaff, filter.value, teams);
                 mangaPage = 1;
+                const next = pageURL(location.href, 1);
+                if (scope === "heliumtg") next.searchParams.delete("team");
+                else next.searchParams.set("team", scope);
+                history.pushState(history.state, "", next);
                 render();
             } catch (error) { showStaffAccessError(error); }
         });
@@ -71,7 +76,14 @@ try {
         const pagination = paginateMangas(model.mangas, mangaPage);
         mangaPage = pagination.page;
         document.getElementById("manga-results").textContent = `Showing ${pagination.first}–${pagination.last} of ${pagination.total} manga · ${model.scopeName}`;
-        renderPagination(document.getElementById("manga-pagination"), pagination, page => { mangaPage = page; render(false); });
+        const canonical = pageURL(location.href, mangaPage);
+        if (canonical.href !== location.href) history.replaceState(history.state, "", canonical);
+        renderPagination(document.getElementById("manga-pagination"), pagination, page => {
+            if (page === mangaPage) return;
+            history.pushState(history.state, "", pageURL(location.href, page));
+            mangaPage = page;
+            render(false);
+        });
         const warning = document.getElementById("dashboard-date-warning");
         warning.hidden = !model.invalidDates;
         warning.textContent = model.invalidDates
@@ -117,6 +129,19 @@ try {
         document.getElementById("dashboard-empty").hidden = model.mangaCount !== 0;
     }
 
+    function restoreDashboard() {
+        const url = new URL(location.href);
+        mangaPage = url.searchParams.get("page") || 1;
+        const requestedTeam = url.searchParams.get("team");
+        const oldScope = scope;
+        if (isAdmin) {
+            scope = requestedTeam === "all" || teams.some(team => team.id === requestedTeam) ? requestedTeam : "heliumtg";
+            filter.value = scope;
+        }
+        return oldScope !== scope;
+    }
+    addEventListener("popstate", () => render(restoreDashboard()));
+    restoreDashboard();
     render();
     document.getElementById("dashboard-content").hidden = false;
     dashboard.setAttribute("aria-busy", "false");

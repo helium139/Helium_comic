@@ -132,3 +132,12 @@ test('new covers upload only a file and staging kind; no client-selected R2 dest
     assert.equal(calls[0].options.headers.get('Authorization'), 'Bearer sdk-token');
     assert.equal(calls[0].options.headers.has('Content-Type'), false);
 });
+
+
+test('upload preserves the Worker configuration and timeout error details', async () => {
+    for (const message of ['Image storage is not configured', 'Image storage timed out; retry the chapter update']) {
+        const { context: c } = await client({response: Response.json({message}, {status:503})});
+        await assert.rejects(c.uploadImage(new Blob(['image']), 'm/chap1', '1.jpg'),
+            error => error.name === 'CmsRequestError' && error.status === 503 && error.message === message);
+    }
+});

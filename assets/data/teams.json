@@ -5,42 +5,5 @@
         "slug": "heliumtg",
         "active": true,
         "avatar": "/assets/images/helium_logo.webp"
-    },
-    {
-        "id": "testteam",
-        "name": "Test Team",
-        "slug": "testteam",
-        "active": true
-    },
-    {
-        "id": "testeam2",
-        "name": "Test Team 2",
-        "slug": "testeam2",
-        "active": true,
-        "avatar": "/assets/images/helium_logo.webp"
-    },
-    {
-        "id": "te-t",
-        "slug": "te-t",
-        "name": "Tét",
-        "active": true,
-        "avatar": "/assets/images/helium_logo.webp",
-        "description": "."
-    },
-    {
-        "id": "te-t-thu",
-        "slug": "te-t-thu",
-        "name": "tét thử",
-        "active": true,
-        "avatar": "/assets/images/helium_logo.webp",
-        "description": ","
-    },
-    {
-        "id": "chapter-1",
-        "slug": "chapter-1",
-        "name": "Chapter 1",
-        "active": true,
-        "avatar": "/assets/images/helium_logo.webp",
-        "description": "."
     }
 ]

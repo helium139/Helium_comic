@@ -42,6 +42,6 @@ test('search/team changes reset page 1; page navigation preserves search and avo
     assert.match(manager,/searchInput.oninput=\(\)=>\{\s*mangaPage = 1/);
     assert.match(manager,/renderMangas\(searchInput.value\)/);
     assert.match(manager,/Object.entries\(scopeMangas\(currentStaff, mangas\)\)/);
-    assert.match(dashboard,/scope = getDashboardScope[\s\S]*?mangaPage = 1;\s*render\(\)/);
-    assert.match(dashboard,/mangaPage = page; render\(false\)/);
+    assert.match(dashboard,/scope = getDashboardScope[\s\S]*?mangaPage = 1;[\s\S]*?history\.pushState[\s\S]*?render\(\)/);
+    assert.match(dashboard,/mangaPage = page;\s*render\(false\)/);
 });

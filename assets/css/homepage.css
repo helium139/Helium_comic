@@ -1579,3 +1579,25 @@ footer p {
         min-width: 0;
     }
 }
+
+.catalogue-pagination:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: .35rem;
+    margin-block: 1.25rem;
+}
+.catalogue-pagination a, .catalogue-pagination span {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: .4rem;
+    color: inherit;
+    border: 1px solid currentColor;
+    border-radius: .4rem;
+}
+.catalogue-pagination [aria-current] { font-weight: bold; border-width: 2px; }
+.catalogue-pagination [aria-disabled] { opacity: .55; }

@@ -43,6 +43,7 @@ function bounded(operation, timeoutMs, label) {
             timer = setTimeout(() => {
                 const error = new Error(`${label} timed out`);
                 error.name = 'TimeoutError';
+                error.timeoutOperation = label;
                 reject(error);
             }, timeoutMs);
         })
@@ -238,9 +239,17 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
     }
 
     function publicBase(env) {
-        const value = env.R2_PUBLIC_URL.replace(/\/+$/, "");
-        if (new URL(value).protocol !== "https:") throw new Error("Invalid R2 public URL configuration");
-        return value;
+        const value = typeof env.R2_PUBLIC_URL === "string" ? env.R2_PUBLIC_URL.trim().replace(/\/+$/, "") : "";
+        let url;
+        try { url = new URL(value); } catch { fail(503, "Image storage is not configured"); }
+        if (!/^https:\/\//i.test(value) || /[?#\\]/.test(value) || url.username || url.password) {
+            fail(503, "Image storage is not configured");
+        }
+        return url.href.replace(/\/+$/, "");
+    }
+
+    function writeUpload(env, key, file, options, operation) {
+        return bounded(() => env.BUCKET.put(key, file.stream(), options), r2TimeoutMs, operation);
     }
 
     async function stagedKey(actor, ref) {
@@ -263,6 +272,8 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
         try { form = await request.formData(); } catch { fail(400, "Invalid upload request"); }
         const file = form.get("file");
         const [extension, contentType] = await validateFile(file);
+        const base = publicBase(env);
+        if (typeof env.BUCKET?.put !== "function") fail(503, "Image storage is not configured");
         const teams = validateRegistry((await getFile(env, "teams.json")).data);
         if (actor.role === "team_leader") activeTeam(teams, actor.teamId);
         if (form.get("kind") === "team-avatar") {
@@ -273,8 +284,8 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
             const extension=formats[contentType];
             if(!extension)fail(400,"Invalid team avatar type");
             const key=`teams/${teamId}/avatar-${crypto.randomUUID()}.${extension}`;
-            await env.BUCKET.put(key,file.stream(),{httpMetadata:{contentType}});
-            return {success:true,key,url:`${publicBase(env)}/${key}`};
+            await writeUpload(env, key, file, {httpMetadata:{contentType}}, "R2 team avatar upload");
+            return {success:true,key,url:`${base}/${key}`};
         }
         if (form.get("kind") === "new-manga-cover") {
             if (["folder", "filename", "key", "destination", "manga"].some(key => form.has(key))) {
@@ -282,10 +293,10 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
             }
             const ref = crypto.randomUUID();
             const key = await stagedKey(actor, ref);
-            await env.BUCKET.put(key, file.stream(), {
+            await writeUpload(env, key, file, {
                 httpMetadata: { contentType },
                 customMetadata: { owner: actor.uid, createdAt: String(Date.now()) }
-            });
+            }, "R2 staged cover upload");
             return { success: true, stagingRef: ref };
         }
         if (form.has("kind") || form.has("key") || form.has("destination")) fail(400, "Invalid upload path");
@@ -301,13 +312,13 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
         // Never overwrite a live page/cover before a separate catalogue save succeeds.
         const stem = chapterId === null ? 'cover' : filename.split(/[.-]/)[0];
         const key = `${folder}/${stem}-${crypto.randomUUID()}.${extension}`;
-        await env.BUCKET.put(key, file.stream(), {
+        await writeUpload(env, key, file, {
             httpMetadata: { contentType },
             ...(chapterId !== null ? {
                 customMetadata: { owner: actor.uid, createdAt: String(Date.now()) }
             } : {})
-        });
-        return { success: true, key, url: `${publicBase(env)}/${key}` };
+        }, chapterId === null ? "R2 manga cover upload" : "R2 chapter image upload");
+        return { success: true, key, url: `${base}/${key}` };
     }
 
     async function newManga(body, env, actor, result, teams) {
@@ -553,6 +564,12 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
             const body = await readBody(request);
             const result = await getFile(env, "teams.json");
             const teams = validateRegistry(result.data);
+            if (teams.length === 1 && teams[0].id === "heliumtg") {
+                if (path === "/new-team") fail(409, "HeliumTG is the only supported team");
+                if (body?.active === false || (body?.name !== undefined && body.name !== teams[0].name)) {
+                    fail(409, "The canonical HeliumTG team must retain its name and remain active");
+                }
+            }
             const updated = path === "/new-team"
                 ? newTeamEntry(body, teams) : editTeamEntry(body, teams);
             const team = path === "/new-team"
@@ -619,7 +636,7 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
                         fail(400, 'Invalid chapter folder');
                     }
                     await promoteChapterPages(env.BUCKET, root, names, {
-                        committed: true, destinationFolder
+                        committed: true, destinationFolder, timeoutMs: r2TimeoutMs
                     });
                     try {
                         await cleanupChapterSources(env.BUCKET, root, names, result.data, base, destinationFolder);
@@ -641,7 +658,7 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
                 chapterCleanup = { folder: root, names: [...chapter.images], revision: true };
                 const sourceFolders = chapter.images.map(() => root);
                 chapter.images = await promoteChapterPages(env.BUCKET, root, chapter.images, {
-                    sourceFolders, destinationFolder
+                    sourceFolders, destinationFolder, timeoutMs: r2TimeoutMs
                 });
                 manga.chapters.push(chapter);
                 manga.chapters.sort((a, b) => a.id - b.id);
@@ -730,7 +747,10 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
             } catch (error) {
                 if (error instanceof HttpError) return json({ success: false, error: error.message, message: error.message }, error.status);
                 if (error?.name === 'TimeoutError') {
-                    log({ route: path, operation: "request", outcome: "timeout" });
+                    log({
+                        route: path, operation: "request", outcome: "timeout",
+                        timeoutOperation: error.timeoutOperation || "unlabeled"
+                    });
                     return json({
                         success: false,
                         error: "Image storage timed out",

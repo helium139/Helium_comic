@@ -32,6 +32,7 @@ jobs:
           scripts/test-admin-team-view.mjs scripts/test-dashboard.mjs
           scripts/test-admin-pagination.mjs scripts/test-chapter-edit-frontend.mjs
           scripts/test-image-conversion.mjs
-          scripts/test-age-gate.mjs
+          scripts/test-age-gate.mjs scripts/test-catalogue-pagination.mjs scripts/test-team-consolidation.mjs
+          scripts/test-completed.mjs scripts/test-team-pages.mjs scripts/test-home-ranking.mjs
       - name: Lint Functions
         run: npm --prefix functions run lint

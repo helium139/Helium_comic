@@ -1,0 +1,77 @@
+
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http');
+const {spawn}=require('node:child_process'),assert=require('node:assert/strict');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const output=path.resolve(process.argv[2] || path.join(os.tmpdir(),'helium-pagination-screenshots'));
+fs.mkdirSync(output,{recursive:true});
+const actual=JSON.parse(fs.readFileSync('assets/data/data.json'));
+const fixture=Object.fromEntries(Object.entries(actual).map(([id,manga],i)=>[id,{...manga,title:'Fixture '+String(i+1).padStart(2,'0'),status:'Completed',cover:'/assets/images/helium_logo.webp'}]));
+let fixtureMode=false,dataRequests=0,broken=false;
+const server=http.createServer((req,res)=>{
+ const url=new URL(req.url,'http://127.0.0.1');
+ if(url.pathname==='/assets/data/data.json'){
+  dataRequests++;res.setHeader('content-type','application/json'); res.statusCode=broken?503:200;
+  return res.end(JSON.stringify(fixtureMode?fixture:actual));
+ }
+ const f=path.join(process.cwd(),url.pathname.endsWith('/')?url.pathname+'index.html':url.pathname);
+ if(!fs.existsSync(f)||!fs.statSync(f).isFile()){res.statusCode=404;return res.end()}
+ res.setHeader('content-type',({'html':'text/html; charset=utf-8','js':'text/javascript','mjs':'text/javascript','css':'text/css','json':'application/json','webp':'image/webp'})[f.split('.').at(-1)]||'application/octet-stream');
+ fs.createReadStream(f).pipe(res);
+});
+let chrome,ws;
+const timer=setTimeout(()=>{chrome?.kill();process.exit(2)},55000).unref();
+(async()=>{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const origin='http://127.0.0.1:'+server.address().port;
+ const profile=fs.mkdtempSync(path.join(os.tmpdir(),'helium-pagination-chrome-'));
+ chrome=spawn((process.env.CHROME_PATH || (process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':'google-chrome')),['--headless=new','--disable-gpu','--no-first-run','--disable-background-networking','--no-proxy-server','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});
+ const f=path.join(profile,'DevToolsActivePort');
+ for(let i=0;i<100&&!fs.existsSync(f);i++)await sleep(100);
+ const port=fs.readFileSync(f,'utf8').split(/\r?\n/)[0];
+ const targets=await(await fetch('http://127.0.0.1:'+port+'/json/list')).json();
+ ws=new WebSocket(targets.find(t=>t.type==='page').webSocketDebuggerUrl);
+ await new Promise((r,j)=>{ws.addEventListener('open',r,{once:true});ws.addEventListener('error',j,{once:true})});
+ const calls=new Map(), errors=[]; let seq=0;
+ ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.method==='Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description);if(!calls.has(m.id))return;const [r,j]=calls.get(m.id);calls.delete(m.id);m.error?j(Error(JSON.stringify(m.error))):r(m.result)});
+ const call=(method,params={})=>new Promise((r,j)=>{const id=++seq;calls.set(id,[r,j]);ws.send(JSON.stringify({id,method,params}))});
+ const js=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description);return r.result.value};
+ const until=async expression=>{for(let i=0;i<60;i++){if(await js(expression))return;await sleep(120)}throw Error(JSON.stringify({expression,errors,url:await js('location.href'),status:await js('document.querySelector("[role=status]")?.textContent')}))};
+ const size=(width,height,mobile)=>call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});
+ const navigate=async p=>{await call('Page.navigate',{url:origin+p});await until('document.readyState==="complete"');if(await js('!!document.querySelector("[data-age-accept]")'))await js('document.querySelector("[data-age-accept]").click()')};
+ const current=n=>until('document.querySelector(".catalogue-pagination [aria-current]")?.textContent==='+JSON.stringify(String(n)));
+ const click=n=>js('Array.from(document.querySelectorAll(".catalogue-pagination a")).find(a=>a.textContent==='+JSON.stringify(n)+').click()');
+ const cards=selector=>js('Array.from(document.querySelectorAll('+JSON.stringify(selector+' a')+')).map(a=>a.getAttribute("href"))');
+ const screenshot=async(name)=>{await js('document.querySelector(".catalogue-pagination").scrollIntoView({block:"end"})');await sleep(250);const r=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(output,name+'.png'),Buffer.from(r.data,'base64'))};
+ await call('Page.enable');await call('Runtime.enable');await call('Network.enable');
+ await call('Network.setBlockedURLs',{urls:['*al5sm.com*','*n6wxm.com*','*googletagmanager.com*','*workers.dev*']});
+ await size(1366,900,false);
+ await navigate('/?page=2&ref=fixture');await current(2);
+ const second=await cards('#comic-list');assert.equal(await js('document.getElementById("comic-list").children.length'),Math.min(24,Object.keys(actual).length-24));
+ await screenshot('home-desktop-page-2');
+ await click('1');await current(1);const first=await cards('#comic-list');assert(!first.some(h=>second.includes(h)));
+ assert.equal(dataRequests,1);
+ await js('history.back()');await current(2);assert.deepEqual(await cards('#comic-list'),second);
+ await js('history.forward()');await current(1);assert.equal(dataRequests,1);
+ await navigate('/?page=2&ref=fixture');await current(2);assert.deepEqual(await cards('#comic-list'),second);
+ await navigate('/team.html?id=heliumtg&page=2');await current(2);
+ fixtureMode=true;
+ await size(390,844,true);
+ await navigate('/comics/?q=fixture&sort=za&page=2&ref=fixture');await current(2);
+ assert.equal(await js('document.getElementById("completed-sort").value'),'za');
+ assert.equal(await js('document.getElementById("completed-search").value'),'fixture');
+ assert(await js('document.documentElement.scrollWidth <= innerWidth'));
+ assert(await js('[...document.querySelectorAll(".catalogue-pagination a")].every(a=>a.getBoundingClientRect().height>=44)'));
+ await screenshot('completed-mobile-page-2');
+ const before=dataRequests;
+ await js('const s=document.getElementById("completed-sort");s.value="az";s.dispatchEvent(new Event("change"))');await current(1);
+ assert.equal(await js('new URL(location.href).searchParams.get("ref")'),'fixture');
+ await js('history.back()');await current(2);assert.equal(await js('document.getElementById("completed-sort").value'),'za');
+ await js('history.forward()');await current(1);assert.equal(await js('document.getElementById("completed-sort").value'),'az');
+ assert.equal(dataRequests,before);
+ await js('const q=document.getElementById("completed-search");q.value="zz-none";q.dispatchEvent(new Event("input"))');
+ await until('document.getElementById("completed-pagination").hidden && !document.getElementById("completed-grid").children.length');
+ await navigate('/comics/?page=999');await current(Math.ceil(Object.keys(fixture).length/24));
+ broken=true;await navigate('/comics/?page=2');
+ await until('document.getElementById("completed-status").textContent.includes("sau.")');
+ console.log(JSON.stringify({passed:true,output,dataRequests,browser:await call('Browser.getVersion'),errors}));
+})().catch(err=>{console.error(err);process.exitCode=1}).finally(()=>{clearTimeout(timer);ws?.close();chrome?.kill();server.closeAllConnections();server.close()});
