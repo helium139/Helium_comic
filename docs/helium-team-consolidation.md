@@ -27,3 +27,18 @@ The production D1 authority query found zero rows with a current or pending team
 ## Rollback
 
 Restore only the registry and any ownership fields changed during the release, using the backed-up inputs and matching each changed record against the migration output first. Keep intervening catalogue edits. Roll back the Worker and Pages to the compatible deployment pair. Reverse separately approved identity changes through the same authority workflow using the backup. Historical D1 events and reports, R2 images and user records need no rollback because this release leaves them untouched.
+
+## CMS upload hotfix and verification
+
+The December production hotfix is part of the checked-in CMS Worker source and `worker/source/wrangler.toml`. Keep the explicit HTTPS `R2_PUBLIC_URL` variable in that config. It is the same public host already used by the live catalogue. The GitHub owner, repository, branch and token remain Worker secrets. Use CMS regression tests when changing the config or publishing code, and do not print resolved secret values.
+
+The Worker validates its public URL and R2 binding before invoking any of the four upload writes. Configuration failures return a JSON 503. Operation labels distinguish direct R2 uploads from publish promotion failures without including object keys, credentials or exception bodies. The direct PUT limit is 30 seconds. A timeout does not cancel an in-flight R2 PUT, so inspect the affected prefix before retrying or cleaning up. The CMS client preserves the Worker error text and status.
+
+Run the automatic tests with `node --test scripts/test-worker-authorization.mjs scripts/test-cms-auth.mjs`. For isolated end-to-end testing, point `CMS_STAGE_MINIFLARE` to an installed Miniflare module and add `--test-name-pattern "isolated Miniflare"` to the Worker suite. The test uses an in-memory R2 bucket, locally signed fixture JWTs, and an in-memory GitHub Contents API stub. It verifies both registry versions, reads the uploaded PNG back through the staging public route, publishes it, and empties the bucket before disposing of local workerd. It does not depend on production credentials or deploy a remote Worker.
+
+## Deployment and rollback order
+
+1. After approval, pause CMS catalogue, team and staff edits. Refresh the catalogue and permission inventory and the rollback references. Verify there are no obsolete-team assignments and no ownership changes since the reviewed baseline.
+2. Run `npx --yes wrangler@4.170.0 deploy --dry-run --name helium-cms --config worker/source/wrangler.toml` from the exact reviewed revision and verify the binding list. Use the same reviewed command without `--dry-run` and with `--keep-vars` for the approved CMS deployment. Deploy while the old registry is still live. The single-team guard activates once the registry contains only HeliumTG.
+3. Squash merge the approved PR, wait for the Pages deployment, then check CMS access, a small upload on a designated test manga, the live team selectors, pagination, and report hashes before resuming edits. Keep the optional ledger Worker deployment in the Pages workflow disabled.
+4. For a CMS failure, pause edits and run `npx --yes wrangler@4.170.0 rollback 60e65260-80fc-462d-b5b3-c4f5467749dc --name helium-cms` if that verified version is still the agreed rollback point. Revert the release commit on main and wait for Pages to republish the restored site and registry. Preserve changes made after release. The known-good Pages reference at review was `fc3c5a2045f9d14b17d608bf9fe128984ccacd0e`. No routine D1 restore or object deletion is needed.
