@@ -1,3 +1,4 @@
+import { pageURL } from '../assets/js/catalogue-pagination.mjs';
 import { paginateMangas, renderPagination, MANGA_PAGE_SIZE } from '../admin/pagination.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -99,10 +100,15 @@ function dom() {
     return { get, document: { getElementById: get, createElement: element } };
 }
 
-async function dashboard(staff, { failFetch = false, deny = false, data = catalogue } = {}) {
+async function dashboard(staff, { failFetch = false, deny = false, data = catalogue, path = "/" } = {}) {
     const d = dom(), requests = [], errors = [];
     let guarded = false;
-    const context = { document: d.document,
+    const browser = new Map();
+    const location = new URL(path, "https://helium.test");
+    const history = { pushState: (_, __, url) => { location.href = url; },
+        replaceState: (_, __, url) => { location.href = url; } };
+    const context = { document: d.document, location, history, URL, pageURL,
+        addEventListener: (type, callback) => browser.set(type, callback),
         requireStaff: async () => { if (deny) throw new Error('Staff access required'); guarded = true; return staff; },
         getTeams: async () => { assert.equal(guarded, true); requests.push('teams'); return teams; },
         fetch: async url => { assert.equal(guarded, true); requests.push(url); return { ok: !failFetch, json: async () => data }; },
@@ -116,7 +122,7 @@ async function dashboard(staff, { failFetch = false, deny = false, data = catalo
     vm.createContext(context);
     const promise = vm.runInContext('(async () => {' + strip(await read('admin/dashboard.js')) + '})()', context);
     if (deny) await assert.rejects(promise, /Staff access/); else await promise;
-    return { ...d, requests, errors };
+    return { ...d, requests, errors, location, browser };
 }
 const editLink = row => row.children.at(-1).children[0];
 
@@ -210,4 +216,17 @@ test('dashboard paginates scoped catalogue; team changes reset to first page', a
     assert.equal(own.get('manga-pagination').children[0].disabled,false);
     assert.equal(own.get('manga-pagination').children.at(-1).disabled,true);
     assert.ok(own.get('manga-list').children.every(row=>row.children[1].textContent==='HeliumTG'));
+});
+
+test('dashboard restores URL page and scope, and popstate does not refetch the catalogue', async () => {
+    const data = Object.fromEntries(Array.from({length: 30}, (_, i) => ['comic-' + i, {...catalogue.own}]));
+    const d = await dashboard(admin, {data, path: '/admin/?page=2&team=all&ref=keep'});
+    assert.equal(d.errors.length, 0);
+    assert.match(d.get('manga-results').textContent, /13.24/);
+    assert.equal(d.get('dashboard-team').value, 'all');
+    assert.equal(d.location.searchParams.get('ref'), 'keep');
+    d.location.search = '?page=1&team=all&ref=keep';
+    d.browser.get('popstate')();
+    assert.match(d.get('manga-results').textContent, /1.12/);
+    assert.deepEqual(d.requests, ['teams', '/assets/data/data.json']);
 });

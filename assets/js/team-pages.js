@@ -1,3 +1,4 @@
+import { mountCataloguePagination } from './catalogue-pagination.mjs';
 import { getTeams } from "./teams.js";
 import { escapeHTML as esc, imageURL, renderMangaCard, installCoverFallback } from "./manga-card.js";
 import { teamManga, sortTeamManga, getUpdateTime, validTeamId } from "./team-catalogue.js";
@@ -51,8 +52,15 @@ async function init() {
                 <div class="team-copy"><span class="team-badge">Nhóm dịch</span><h1>${esc(team.name)}</h1><p>${entries.length} bộ truyện</p>
                 ${team.description ? `<p>${esc(team.description)}</p>` : ''}</div></section>
             <section aria-labelledby="team-manga-title"><h2 id="team-manga-title">Truyện của nhóm <span class="team-badge">${entries.length} bộ</span></h2>
-            <div class="comics-grid">${entries.map(([slug, manga]) => renderMangaCard(slug, manga)).join("")}</div>
+            <div class="comics-grid" id="team-comics"></div>
+            <nav id="team-pagination" class="catalogue-pagination" data-list="team-comics" aria-label="Phân trang truyện" hidden></nav>
             ${entries.length ? '' : '<p class="team-state">Nhóm chưa có truyện được đăng tải.</p>'}</section>`;
+        const grid = document.getElementById("team-comics");
+        mountCataloguePagination({
+            nav: document.getElementById("team-pagination"),
+            getEntries: () => entries,
+            render: items => { grid.innerHTML = items.map(([slug, manga]) => renderMangaCard(slug, manga)).join(""); }
+        });
         root.querySelector(".team-hero-background").style.backgroundImage = `url(${JSON.stringify(avatar(team))})`;
     } catch {
         message("Chưa thể tải thông tin nhóm dịch. Vui lòng thử lại sau.");

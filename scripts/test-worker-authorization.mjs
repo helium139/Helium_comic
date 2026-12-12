@@ -38,7 +38,7 @@ const input = (slug = 'own') => ({
 const manga = teamId => ({ ...input(), teamId, adminPick: true, pickOrder: 3, customGlobalFlag: true,
     chapters: [{ id: 0, title: 'Prologue', pages: 1, folder: 'https://images.test/own/chap0', createAt: '2026-01-01T00:00:00.000Z' }] });
 
-function harness({ failList = false, fetchMode, githubTimeoutMs = 30_000, r2TimeoutMs = 30_000 } = {}) {
+function harness({ registry = teams, failList = false, fetchMode, githubTimeoutMs = 30_000, r2TimeoutMs = 30_000 } = {}) {
     let catalogue = { own: manga('heliumtg'), other: manga('other-team'), legacy: { ...manga('heliumtg'), teamId: undefined } };
     const objects = new Map();
     const operations = [], commits = [], logs = [], requests = [];
@@ -106,7 +106,7 @@ function harness({ failList = false, fetchMode, githubTimeoutMs = 30_000, r2Time
                 commits.push(body);
                 return Response.json({ content: { sha: `sha-${revision}` } });
             }
-            const data = new URL(url).pathname.endsWith('/teams.json') ? teams : catalogue;
+            const data = new URL(url).pathname.endsWith('/teams.json') ? registry : catalogue;
             if (options.headers.Accept === 'application/vnd.github.raw+json') {
                 const etag = `"data-${revision}"`;
                 if (options.headers['If-None-Match'] === etag) return new Response(null, { status: 304, headers: { ETag: etag } });
@@ -1124,4 +1124,14 @@ test('concurrent revision recovery publishes only one chapter', {
     );
 
     assert.ok(h.objects.has(loser.key));
+});
+
+
+test('single-team registry rejects creating teams or changing the canonical identity', async () => {
+    const h = harness({registry: [teams[0]]});
+    assert.equal((await h.call('/new-team', {id:'retired-team', name:'Retired', slug:'retired-team'})).status,409);
+    assert.equal((await h.call('/edit-team', {id:'heliumtg', active:false})).status,409);
+    assert.equal((await h.call('/edit-team', {id:'heliumtg', name:'Different'})).status,409);
+    assert.equal(h.commits.length,0);
+    assert.equal((await h.call('/edit-team', {id:'heliumtg', description:'Updated bio'})).status,200);
 });

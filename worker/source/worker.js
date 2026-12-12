@@ -553,6 +553,12 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
             const body = await readBody(request);
             const result = await getFile(env, "teams.json");
             const teams = validateRegistry(result.data);
+            if (teams.length === 1 && teams[0].id === "heliumtg") {
+                if (path === "/new-team") fail(409, "HeliumTG is the only supported team");
+                if (body?.active === false || (body?.name !== undefined && body.name !== teams[0].name)) {
+                    fail(409, "The canonical HeliumTG team must retain its name and remain active");
+                }
+            }
             const updated = path === "/new-team"
                 ? newTeamEntry(body, teams) : editTeamEntry(body, teams);
             const team = path === "/new-team"

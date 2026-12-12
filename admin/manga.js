@@ -103,7 +103,7 @@ for (const team of teams.filter(team => currentStaff.role === "admin" || team.id
     teamSelect.appendChild(option);
 }
 
-teamSelect.disabled = currentStaff.role === "team_leader";
+teamSelect.disabled = currentStaff.role === "team_leader" || teams.length === 1;
 if(teamView && currentStaff.role==="team_leader"){
     const context=document.getElementById("leader-team-context");
     const team=teams.find(item=>item.id===currentStaff.teamId);
@@ -112,7 +112,7 @@ if(teamView && currentStaff.role==="team_leader"){
         context.innerHTML=`<img src="${team.avatar||'/assets/images/helium_logo.webp'}" alt=""><span>${team.name}</span>`;
     }
 }
-if(teamView && currentStaff.role==="admin"){
+if(teamView && currentStaff.role==="admin" && teams.length > 1){
     const filter=teamView.closest?.(".team-view-filter");
     if(filter)filter.hidden=false;
     teamView.replaceChildren();

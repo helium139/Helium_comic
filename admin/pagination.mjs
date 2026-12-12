@@ -1,7 +1,7 @@
 export const MANGA_PAGE_SIZE = 12;
 export function paginateMangas(items, requestedPage = 1) {
     const pageCount = Math.max(1, Math.ceil(items.length / MANGA_PAGE_SIZE));
-    const page = Math.min(pageCount, Math.max(1, Math.trunc(Number(requestedPage)) || 1));
+    const page = Math.min(pageCount, Math.max(1, /^\d+$/.test(String(requestedPage)) ? Number(requestedPage) : 1));
     const start = (page - 1) * MANGA_PAGE_SIZE;
     return {items: items.slice(start, start + MANGA_PAGE_SIZE), page, pageCount, total: items.length,
         first: items.length ? start + 1 : 0, last: Math.min(start + MANGA_PAGE_SIZE, items.length),
