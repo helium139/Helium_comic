@@ -32,15 +32,18 @@ async function init() {
             })
         ]);
         if (!detail) {
+            const activeTeams = teams.filter(team => team.active);
             root.innerHTML = '<h1>Thông tin nhóm dịch</h1><div class="teams-grid"></div>';
-            root.querySelector(".teams-grid").innerHTML = teams.map(team => {
+            root.querySelector(".teams-grid").innerHTML = activeTeams.map(team => {
                 const entries = sortTeamManga(teamManga(catalogue, team.id));
                 const latest = entries.find(([, manga]) => getUpdateTime(manga) > 0)?.[1];
                 return `<a class="team-card" href="${teamURL(team.id)}">${portrait(team)}<div class="team-copy">
                     <span class="team-badge">Nhóm dịch</span><h2>${esc(team.name)}</h2>
+                    ${team.description ? `<p>${esc(team.description)}</p>` : ''}
+                    ${team.leader ? `<p>Trưởng nhóm: ${esc(team.leader)}</p>` : ''}
                     <p>${entries.length} bộ truyện</p><p>Mới cập nhật: ${esc(latest?.title || "Chưa có cập nhật")}</p></div></a>`;
             }).join("");
-            if (!teams.length) root.querySelector(".teams-grid").textContent = "Chưa có nhóm dịch.";
+            if (!activeTeams.length) root.querySelector(".teams-grid").textContent = "Chưa có nhóm dịch.";
             return;
         }
         const team = teams.find(team => team.id === id);
@@ -50,6 +53,7 @@ async function init() {
         root.innerHTML = `<nav class="team-breadcrumb" aria-label="Đường dẫn"><a href="/">Trang chủ</a> <span aria-hidden="true">›</span> <a href="/teams">Nhóm dịch</a> <span aria-hidden="true">›</span> <span aria-current="page">${esc(team.name)}</span></nav>
             <section class="team-hero"><div class="team-hero-background" aria-hidden="true"></div>${portrait(team)}
                 <div class="team-copy"><span class="team-badge">Nhóm dịch</span><h1>${esc(team.name)}</h1><p>${entries.length} bộ truyện</p>
+                ${team.leader ? `<p>Trưởng nhóm: ${esc(team.leader)}</p>` : ''}
                 ${team.description ? `<p>${esc(team.description)}</p>` : ''}</div></section>
             <section aria-labelledby="team-manga-title"><h2 id="team-manga-title">Truyện của nhóm <span class="team-badge">${entries.length} bộ</span></h2>
             <div class="comics-grid" id="team-comics"></div>

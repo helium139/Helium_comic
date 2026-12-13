@@ -43,27 +43,38 @@ function teamText(value, field, max = 500) {
     return value.trim();
 }
 
+function publicLeader(value) {
+    if (value === "") return "";
+    const name = teamText(value, "public leader name", 120);
+    if (name.includes("@")) fail(400, "Public leader name cannot contain an email address");
+    return name;
+}
+
+const retiredTeamIds = new Set(["testteam", "testeam2", "te-t", "te-t-thu", "chapter-1"]);
+
 function teamFields(body, allowed) {
     if (!body || typeof body !== "object" || Array.isArray(body) ||
         Object.keys(body).some(key => !allowed.has(key))) fail(400, "Invalid team request");
 }
 
 export function newTeamEntry(body, teams) {
-    teamFields(body, new Set(["id", "slug", "name", "avatar", "description", "active"]));
+    teamFields(body, new Set(["id", "slug", "name", "avatar", "description", "active", "leader"]));
     const id = safeSlug(body.id), slug = safeSlug(body.slug);
+    if (retiredTeamIds.has(id) || retiredTeamIds.has(slug)) fail(409, "Retired team identifier is reserved");
     if (id.length > 64 || slug.length > 64) fail(400, "Invalid team identifier");
     const team = {
         id, slug, name: teamText(body.name, "name", 120),
         active: body.active === undefined ? true : body.active === true,
-        ...(body.avatar === undefined ? {} : { avatar: teamText(body.avatar, "avatar") }),
-        ...(body.description === undefined ? {} : { description: teamText(body.description, "description") })
+        ...(!body.avatar ? {} : { avatar: teamText(body.avatar, "avatar") }),
+        ...(body.leader === undefined ? {} : { leader: publicLeader(body.leader) }),
+        ...(body.description === undefined || body.description === "" ? {} : { description: teamText(body.description, "description") })
     };
     if (teams.some(value => value.id === id || value.slug === slug)) fail(409, "Team ID or slug already exists");
     return [...validateRegistry(teams), team];
 }
 
 export function editTeamEntry(body, teams) {
-    teamFields(body, new Set(["id", "name", "avatar", "description", "active"]));
+    teamFields(body, new Set(["id", "name", "avatar", "description", "active", "leader"]));
     const id = safeSlug(body.id);
     const index = teams.findIndex(team => team.id === id);
     if (index < 0) fail(404, "Team not found");
@@ -73,6 +84,7 @@ export function editTeamEntry(body, teams) {
         name: body.name === undefined ? existing.name : teamText(body.name, "name", 120),
         ...(body.active === undefined ? {} : {active: body.active === true}),
         ...(body.avatar === undefined ? {} : { avatar: body.avatar === "" ? "" : teamText(body.avatar, "avatar") }),
+        ...(body.leader === undefined ? {} : { leader: publicLeader(body.leader) }),
         ...(body.description === undefined ? {} : { description: body.description === "" ? "" : teamText(body.description, "description") })
     };
     const result = [...teams];

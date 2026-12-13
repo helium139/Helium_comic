@@ -196,3 +196,6 @@ export async function editTeam(data){
     );
 
 }
+
+export const teamRoster = data => post("/team-roster", data);
+export const teamRegistry = () => post("/team-registry", {});

@@ -101,7 +101,9 @@ function harness({ registry = teams, r2Binding, failList = false, fetchMode, git
                 if (rejectSave) return new Response('PRIVATE_GITHUB_ERROR', { status: 409 });
                 const body = JSON.parse(options.body);
                 if (body.sha !== `sha-${revision}`) return new Response('', { status: 409 });
-                catalogue = JSON.parse(Buffer.from(body.content, 'base64').toString());
+                const updated = JSON.parse(Buffer.from(body.content, 'base64').toString());
+                if (new URL(url).pathname.endsWith('/teams.json')) registry = updated;
+                else catalogue = updated;
                 revision++;
                 commits.push(body);
                 return Response.json({ content: { sha: `sha-${revision}` } });
@@ -1127,12 +1129,25 @@ test('concurrent revision recovery publishes only one chapter', {
 });
 
 
-test('single-team registry rejects creating teams or changing the canonical identity', async () => {
+test('single-team registry permits new teams and protects the canonical team', async () => {
     const h = harness({registry: [teams[0]]});
-    assert.equal((await h.call('/new-team', {id:'retired-team', name:'Retired', slug:'retired-team'})).status,409);
+    assert.equal((await h.call('/new-team', {id:'testteam', name:'Retired', slug:'testteam'})).status,409);
+    const newTeam = {id:'new-team', name:'New', slug:'new-team', avatar:'', description:''};
+    assert.equal((await h.call('/new-team', newTeam, leader)).status,403);
+    assert.equal((await h.call('/new-team', newTeam)).status,200);
+    assert.equal((await h.call('/new-team', newTeam)).status,409);
+    const registry = await (await h.call('/team-registry')).json();
+    assert.deepEqual(registry.teams.map(team=>team.id),['heliumtg','new-team']);
     assert.equal((await h.call('/edit-team', {id:'heliumtg', active:false})).status,409);
-    assert.equal((await h.call('/edit-team', {id:'heliumtg', name:'Different'})).status,409);
-    assert.equal(h.commits.length,0);
+    assert.equal((await h.call('/edit-team', {id:'heliumtg', name:'Replacement'})).status,409);
+    assert.equal(h.commits.length,1);
+    assert.equal((await h.call('/edit-team', {id:'new-team', leader:'private@example.test'})).status,400);
+    assert.equal((await h.call('/edit-team', {id:'new-team', avatar:'https://images.test/teams/heliumtg/avatar-00000000-0000-4000-8000-000000000000.jpg'})).status,400);
+    const cover = await (await h.call('/upload',upload(undefined,'avatar.jpg',{kind:'team-avatar',teamId:'new-team'}))).json();
+    assert.equal((await h.call('/edit-team',{id:'new-team',avatar:cover.url,leader:'Public Name'})).status,200);
+    assert.equal((await h.call('/edit-team',{id:'new-team',avatar:'',active:false})).status,200);
+    assert.equal((await h.call('/new-manga',{...input('nope'),teamId:'new-team'})).status,403);
+    assert.equal(h.objects.has(cover.key),true);
     assert.equal((await h.call('/edit-team', {id:'heliumtg', description:'Updated bio'})).status,200);
 });
 
@@ -1261,3 +1276,28 @@ if (process.env.CMS_STAGE_MINIFLARE) {
         }
     });
 }
+
+
+test('current D1 leader assignment fences stale or cross-team claims on CMS writes', async () => {
+    const h = harness();
+    const currentLeader = await token({sub:'leader', role:'team_leader', teamId:'heliumtg', accessVersion:4});
+    let row = {role:'team_leader', team_id:'heliumtg', state:'active', version:4};
+    h.env.TEAM_DB = {prepare:()=>({bind:uid=>({first:async()=>uid==='leader'?row:null})})};
+    assert.equal((await h.call('/upload',upload('own/chap1'),currentLeader)).status,200);
+    assert.equal((await h.call('/upload',upload('other/chap1'),currentLeader)).status,403);
+    assert.equal((await h.call('/upload',upload('own/chap1'),leader)).status,403);
+    row = {role:'user', team_id:null, state:'active', version:5};
+    assert.equal((await h.call('/upload',upload('own/chap1'),currentLeader)).status,403);
+    assert.equal(h.r2Calls.put,1);
+});
+
+
+test('current D1 administrator access is required for team editing and cover uploads', async () => {
+    const h = harness();
+    const currentAdmin = await token({accessVersion:2});
+    h.env.TEAM_DB = {prepare:()=>({bind:()=>({first:async()=>({role:'admin', state:'active', version:2})})})};
+    assert.equal((await h.call('/new-team',{id:'demo',slug:'demo',name:'Demo'},admin)).status,403);
+    assert.equal((await h.call('/upload',upload(undefined,'avatar.jpg',{kind:'team-avatar',teamId:'heliumtg'}),admin)).status,403);
+    assert.equal(h.r2Calls.put,0);
+    assert.equal((await h.call('/new-team',{id:'demo',slug:'demo',name:'Demo'},currentAdmin)).status,200);
+});

@@ -15,7 +15,7 @@ export function normalizeTeam(value) {
     }
     return Object.freeze({ id: value.id, name: value.name, slug: value.slug, active: value.active,
         ...(typeof value.avatar === "string" ? { avatar: value.avatar } : {}),
-        ...(typeof value.leader === "string" ? { leader: value.leader } : {}),
+        ...(typeof value.leader === "string" && !value.leader.includes("@") ? { leader: value.leader } : {}),
         ...(typeof value.description === "string" ? { description: value.description } : {})
     });
 }
