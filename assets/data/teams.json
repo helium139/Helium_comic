@@ -5,5 +5,11 @@
         "slug": "heliumtg",
         "active": true,
         "avatar": "/assets/images/helium_logo.webp"
+    },
+    {
+        "id": "truyennhamay",
+        "slug": "truyennhamay",
+        "name": "Truyện Nhà Mây",
+        "active": true
     }
 ]
