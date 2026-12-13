@@ -22,3 +22,8 @@ class_name = "CommunityRoom"
 [[migrations]]
 tag = "community-chat-v1"
 new_sqlite_classes = ["CommunityRoom"]
+
+[[d1_databases]]
+binding = "TEAM_DB"
+database_name = "helium-view-production-restore-20261201-13f464d32"
+database_id = "37756c1c-480d-4bd3-86c3-2883109bd005"

@@ -1,3 +1,4 @@
+import { manageTeamRoster } from './team-roster.js';
 import { setPick } from "../../assets/js/admin-picks-order.mjs";
 import {communityGateway} from '../community/gateway.mjs';
 export {CommunityRoom} from '../community/room.mjs';
@@ -21,7 +22,7 @@ function rawFlag(body) {
 const MUTATIONS = new Set([
     "/new-manga", "/edit-manga", "/delete-manga", "/new-chapter",
     "/edit-chapter", "/delete-chapter", "/upload", "/rename-images",
-    "/new-team", "/edit-team"
+    "/new-team", "/edit-team", "/team-roster", "/team-registry"
 ]);
 const PUBLIC = new Set(["/mangas", "/status"]);
 const ORIGINS = new Set([
@@ -234,8 +235,25 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
                 }
             } catch { fail(403, 'Current access verification failed'); }
         }
+        if (actor.role === "team_leader" && env.TEAM_DB) {
+            const current = await env.TEAM_DB.prepare("SELECT role,team_id,state,version FROM access_rows WHERE uid=?")
+                .bind(actor.uid).first();
+            if (current?.state !== "active" || current.role !== "team_leader" || current.team_id !== actor.teamId ||
+                (current.version !== (actor.accessVersion ?? 0))) fail(403, "Current team leader access is required");
+        }
         if (!["admin", "team_leader"].includes(actor.role)) fail(403, "Permission denied");
         return actor;
+    }
+
+    async function requireTeamAdmin(env, actor) {
+        if (actor.role !== "admin") fail(403, "Permission denied");
+        if (env.TEAM_DB) {
+            const row = await env.TEAM_DB.prepare("SELECT role,state,version FROM access_rows WHERE uid=?")
+                .bind(actor.uid).first();
+            if (row?.role !== "admin" || row.state !== "active" || row.version !== (actor.accessVersion ?? 0)) {
+                fail(403, "Current administrator access is required");
+            }
+        }
     }
 
     function publicBase(env) {
@@ -277,7 +295,8 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
         const teams = validateRegistry((await getFile(env, "teams.json")).data);
         if (actor.role === "team_leader") activeTeam(teams, actor.teamId);
         if (form.get("kind") === "team-avatar") {
-            if(actor.role!=="admin")fail(403,"Only administrators can upload team avatars");
+            await requireTeamAdmin(env, actor);
+            if (file.size > 8 * 1024 * 1024) fail(400, "Team cover must be at most 8 MB");
             const teamId=form.get("teamId");
             if(typeof teamId!=="string"||!teams.some(team=>team.id===teamId))fail(400,"Invalid team");
             const formats={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/avif':'avif'};
@@ -559,21 +578,40 @@ export function createWorker({ verifyToken = verifyFirebaseToken, fetchImpl = (.
 
     async function mutate(path, request, env, actor, ctx, trace = () => {}) {
         if (path === "/upload") return upload(request, env, actor);
-        if (path === "/new-team" || path === "/edit-team") {
+        if (path === "/team-registry") {
+            await requireTeamAdmin(env, actor);
+            return { success: true, teams: validateRegistry((await getFile(env, "teams.json")).data) };
+        }
+        if (path === "/team-roster") {
             if (actor.role !== "admin") fail(403, "Permission denied");
+            const body = await readBody(request);
+            const teams = validateRegistry((await getFile(env, "teams.json")).data);
+            return manageTeamRoster(env.TEAM_DB, actor, body, teams);
+        }
+        if (path === "/new-team" || path === "/edit-team") {
+            await requireTeamAdmin(env, actor);
             const body = await readBody(request);
             const result = await getFile(env, "teams.json");
             const teams = validateRegistry(result.data);
-            if (teams.length === 1 && teams[0].id === "heliumtg") {
-                if (path === "/new-team") fail(409, "HeliumTG is the only supported team");
-                if (body?.active === false || (body?.name !== undefined && body.name !== teams[0].name)) {
-                    fail(409, "The canonical HeliumTG team must retain its name and remain active");
-                }
+            if (path === "/edit-team" && body?.id === "heliumtg" &&
+                ((body.active !== undefined && body.active !== true) || (body.name !== undefined && body.name !== "HeliumTG"))) {
+                fail(409, "HeliumTG must retain its name and remain active");
             }
+            if (path === "/new-team" && body?.avatar) fail(400, "Create the team before uploading its cover");
             const updated = path === "/new-team"
                 ? newTeamEntry(body, teams) : editTeamEntry(body, teams);
             const team = path === "/new-team"
                 ? updated.at(-1) : updated.find(value => value.id === body.id);
+            const previous = teams.find(value => value.id === team.id);
+            if (team.avatar && team.avatar !== previous?.avatar) {
+                const base = publicBase(env);
+                const prefix = base + "/teams/" + team.id + "/";
+                const name = team.avatar.slice(prefix.length);
+                if (!team.avatar.startsWith(prefix) || !/^avatar-[0-9a-f-]{36}\.(jpg|png|webp|gif|avif)$/.test(name) ||
+                    !await env.BUCKET.head("teams/" + team.id + "/" + name)) {
+                    fail(400, "Team cover must be uploaded to this team");
+                }
+            }
             await saveJson(env, "teams.json", updated, result.sha,
                 path === "/new-team" ? `Create team ${team.id}` : `Edit team ${team.id}`);
             return { success: true, team };

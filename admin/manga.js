@@ -95,15 +95,21 @@ const teams = await getTeams();
 const teamView =
 document.getElementById("teamView");
 let viewTeam = "all";
-teamSelect.replaceChildren();
-for (const team of teams.filter(team => currentStaff.role === "admin" || team.id === currentStaff.teamId)) {
-    const option = document.createElement("option");
-    option.value = team.id;
-    option.textContent = team.name;
-    teamSelect.appendChild(option);
-}
+function renderTeamOptions(selectedId) {
+    teamSelect.replaceChildren();
+    const available = teams.filter(team => currentStaff.role === "admin"
+        ? team.active || team.id === selectedId : team.id === currentStaff.teamId);
+    for (const team of available) {
+        const option = document.createElement("option");
+        option.value = team.id;
+        option.textContent = team.name;
+        teamSelect.appendChild(option);
+    }
 
-teamSelect.disabled = currentStaff.role === "team_leader" || teams.length === 1;
+    teamSelect.value = selectedId;
+    teamSelect.disabled = currentStaff.role === "team_leader" || available.length === 1;
+}
+renderTeamOptions(currentStaff.teamId || teams.find(team => team.active)?.id || "");
 if(teamView && currentStaff.role==="team_leader"){
     const context=document.getElementById("leader-team-context");
     const team=teams.find(item=>item.id===currentStaff.teamId);
@@ -344,7 +350,7 @@ function openEditor(mangaSlug){
 
     author.value = manga.author || "";
 
-    teamSelect.value = resolveMangaTeam(manga, teams).id;
+    renderTeamOptions(resolveMangaTeam(manga, teams).id);
 
     status.value = manga.status || "Ongoing";
 
@@ -392,9 +398,7 @@ function openNew(){
 
     author.value = "";
 
-    teamSelect.value = currentStaff.role === "team_leader"
-        ? currentStaff.teamId
-        : teams.find(team => team.active)?.id || "";
+    renderTeamOptions(currentStaff.teamId || teams.find(team => team.active)?.id || "");
 
     status.value = "Ongoing";
 

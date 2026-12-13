@@ -4,7 +4,7 @@ const CMS_ORIGIN = "https://helium-cms.mylengoctra06.workers.dev";
 const MUTATION_PATHS = new Set([
     "/new-manga", "/edit-manga", "/delete-manga",
     "/new-chapter", "/edit-chapter", "/delete-chapter",
-    "/upload", "/rename-images", "/new-team", "/edit-team"
+    "/upload", "/rename-images", "/new-team", "/edit-team", "/team-roster", "/team-registry"
 ]);
 
 export class CmsRequestError extends Error {

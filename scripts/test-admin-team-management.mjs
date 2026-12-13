@@ -18,7 +18,7 @@ function node(tag='div') {
 }
 function fixture() {
     const form=node('form'),fields={};
-    for(const name of ['id','slug','name','avatar','description','leaderEmail','active'])fields[name]=node('input');
+    for(const name of ['id','slug','name','avatar','description','leaderEmail','leader','active'])fields[name]=node('input');
     fields.active.checked=true;
     form.fields=fields;
     const nodes=new Map([
@@ -39,7 +39,7 @@ function fixture() {
             if(data.role==='team_leader')leaders=[...leaders.filter(row=>row.uid!==data.uid),{uid:data.uid,teamId:data.teamId,version:leaders.find(row=>row.uid===data.uid)?.version+1||1}];
             else leaders=leaders.filter(row=>row.uid!==data.uid);
         },
-        resolveLeaderEmail:async email=>({uid:'user-123',email}),
+        resolveLeaderEmail:async email=>({uid:email==='leader@example.test'?'user-123':'new-account',email}),
         confirmAction:()=>true});
     const settle=()=>new Promise(resolve=>setImmediate(resolve));
     const submit=async element=>{await element.events.submit({preventDefault(){}});await settle();};
@@ -68,11 +68,11 @@ test('team management page refuses non-admins and shows Authority/load errors',a
     assert.equal(f.nodes.get('teams-status').dataset.state,'error');
 });
 
-test('Team UI uses file avatars, no create active toggle, and leader identity fallback',async()=>{
+test('Team UI uses file avatars, create active toggle, and leader identity fallback',async()=>{
     const html=await readFile(new URL('../admin/teams/index.html',import.meta.url),'utf8');
     assert.doesNotMatch(html,/Ảnh đại diện \(URL\)/);
     assert.match(html,/team-avatar|type="file"|leaderEmail/);
-    assert.doesNotMatch(html,/name="active"/);
+    assert.match(html,/name="active"/);
     const manga=await readFile(new URL('../admin/manga.js',import.meta.url),'utf8');
     assert.match(manga,/leader-team-context/);
     assert.match(manga,/currentStaff.role==="team_leader"/);
@@ -80,6 +80,19 @@ test('Team UI uses file avatars, no create active toggle, and leader identity fa
     assert.match(dashboard,/leader-team-context/);
     assert.match(dashboard,/getDashboardScope\(currentStaff, "heliumtg"/);
     const teamPages=await readFile(new URL('../assets/js/team-pages.js',import.meta.url),'utf8');
-    assert.match(teamPages,/\.innerHTML = teams\.map\(team =>/);
-    assert.doesNotMatch(teamPages,/team\.active\s*===\s*false/);
+    assert.match(teamPages,/\.innerHTML = activeTeams\.map\(team =>/);
+    assert.match(teamPages,/teams\.filter\(team => team\.active\)/);
+});
+
+test('creating a team can assign an existing account and save only its public alias',async()=>{
+    const f=fixture();
+    await f.page.load();
+    f.fields.name.value='New Team';
+    f.fields.leaderEmail.value='other@example.test';
+    f.fields.leader.value='Public Name';
+    await f.submit(f.nodes.get('team-create-form'));
+    assert.deepEqual(f.access,[{uid:'new-account',role:'team_leader',teamId:'new-team'}]);
+    const team=f.teams().find(entry=>entry.id==='new-team');
+    assert.equal(team.leader,'Public Name');
+    assert.doesNotMatch(JSON.stringify(team),/@example/);
 });
