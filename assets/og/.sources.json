@@ -432,6 +432,15 @@
       "cover_width": 720,
       "cover_height": 720,
       "image_sha256": "987dc3489d5f72fba20f25932ae11ee19aa0e735642a535566fca5383a8b3678"
+    },
+    "hinh-bong-nguoi": {
+      "url": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/hinh-bong-nguoi/cover-b06fcd85-c861-46f8-8d79-b21efb2c9a11.webp",
+      "etag": "\"ab27334365afeb543cdac5d93a7b2699\"",
+      "last_modified": "Sun, 13 Dec 2026 15:35:41 GMT",
+      "cover_sha256": "2c829022c6b29ce0663c790912c3c85d1b17541f4253c3373373ac500908f49e",
+      "cover_width": 800,
+      "cover_height": 1200,
+      "image_sha256": "9f8bcc54051b1fae6e2c33d08e14ad6cc26ca8497ce1e195ad8fd782bf8209b4"
     }
   }
 }
