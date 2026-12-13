@@ -21275,6 +21275,24 @@
                     "93.webp",
                     "94.webp"
                 ]
+            },
+            {
+                "id": 4,
+                "title": "Chap 4 - Dọn Về Nhà Woo Joon",
+                "createAt": "2026-12-13T15:15:30.165Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/can-ho-ay-nang/chap4/_revision-1797174930110-468912871",
+                "pages": 9,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg",
+                    "6.jpg",
+                    "7.jpg",
+                    "8.jpg",
+                    "9.webp"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/can-ho-ay-nang/cover-7b0c8a8d-c7ba-453e-a467-0ba51d9f1276.webp"
