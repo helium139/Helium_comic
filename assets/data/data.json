@@ -21934,5 +21934,31 @@
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/hinh-bong-nguoi/cover-b06fcd85-c861-46f8-8d79-b21efb2c9a11.webp"
+    },
+    "tuyet-au-mua": {
+        "title": "Tuyết Đầu Mùa",
+        "original_title": "첫눈",
+        "author": "Jiryong",
+        "status": "Ongoing",
+        "description": "\"Tôi sắp kết hôn.\" Với thông báo kết hôn đột ngột từ người bạn mười năm Ye-geon, mối tình đơn phương lâu năm của Hyeonwu - điều mà anh chưa bao giờ để lộ ra - đã kết thúc đột ngột. Trong khi cố gắng sắp xếp lại những cảm xúc phức tạp của mình, Hyeonwu đã uống rất nhiều rượu tại bữa tiệc sau đám cưới của Ye-geon. Ngày hôm sau, anh tỉnh dậy trong sự kinh ngạc khi thấy Hee-geon gần như khỏa thân trong nhà mình. Hee-geon giải thích rằng anh chỉ đưa Hyeonwu đang say xỉn về nhà an toàn vì phép lịch sự gia đình như một phần của nhóm nhà trai. Tuy nhiên, ngay cả sau đêm đó, Hee-geon vẫn liên tục nhắn tin cho anh bất cứ khi nào có cơ hội, xuất hiện bất ngờ và liên tục hiện diện trong cuộc sống của Hyeonwu. Vì điều này, một sự thay đổi bất ngờ đã phá vỡ thói quen hàng ngày đơn điệu, như một vòng quay của Hyeonwu, và anh dần dần nhận thấy tâm trí mình hướng về Hee-geon.",
+        "tags": [
+            "Bl",
+            "Lãng Mạn",
+            "Tình Cảm",
+            "Manhwa",
+            "Truyện Màu",
+            "Người Lớn",
+            "Hiện Đại",
+            "Đời Thường",
+            "Bạn Thời Thơ Ấu",
+            "Yêu Đơn Phương"
+        ],
+        "isRawCaughtUp": false,
+        "teamId": "truyennhamay",
+        "team": "Truyện Nhà Mây",
+        "adminPick": false,
+        "pickOrder": 999,
+        "chapters": [],
+        "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/tuyet-au-mua/cover-5220f5b7-2ca5-4825-b220-2195bc1d957f.webp"
     }
 }
