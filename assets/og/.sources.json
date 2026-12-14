@@ -441,6 +441,15 @@
       "cover_width": 800,
       "cover_height": 1200,
       "image_sha256": "9f8bcc54051b1fae6e2c33d08e14ad6cc26ca8497ce1e195ad8fd782bf8209b4"
+    },
+    "tuyet-au-mua": {
+      "url": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/tuyet-au-mua/cover-5220f5b7-2ca5-4825-b220-2195bc1d957f.webp",
+      "etag": "\"4483e3764949c42a491633143aa6efa0\"",
+      "last_modified": "Mon, 14 Dec 2026 10:56:10 GMT",
+      "cover_sha256": "9f1a241738ec3661f7d1d596ef18d07c7ae25e8cfe47f0a2eb3c3129dfd6ff61",
+      "cover_width": 960,
+      "cover_height": 1392,
+      "image_sha256": "66cb08228f94257cdc3ff59e58bfd6cc8f1251653758a53b0d90654ee7721721"
     }
   }
 }
