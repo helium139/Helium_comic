@@ -21905,6 +21905,32 @@
                     "16.webp",
                     "17.webp"
                 ]
+            },
+            {
+                "id": 2,
+                "title": "Chap 2",
+                "createAt": "2026-12-14T09:01:43.396Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/hinh-bong-nguoi/chap2/_revision-1797238903050-2994897213",
+                "pages": 17,
+                "images": [
+                    "1.webp",
+                    "2.webp",
+                    "3.webp",
+                    "4.webp",
+                    "5.webp",
+                    "6.webp",
+                    "7.webp",
+                    "8.webp",
+                    "9.webp",
+                    "10.webp",
+                    "11.webp",
+                    "12.webp",
+                    "13.webp",
+                    "14.webp",
+                    "15.webp",
+                    "16.webp",
+                    "17.webp"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/hinh-bong-nguoi/cover-b06fcd85-c861-46f8-8d79-b21efb2c9a11.webp"
