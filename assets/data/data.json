@@ -22054,6 +22054,48 @@
                     "16.webp",
                     "17.webp"
                 ]
+            },
+            {
+                "id": 3,
+                "title": "Chap 3",
+                "createAt": "2026-12-15T16:22:03.349Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/hinh-bong-nguoi/chap3/_revision-1797351723282-1208427614",
+                "pages": 33,
+                "images": [
+                    "1.webp",
+                    "2.webp",
+                    "3.webp",
+                    "4.webp",
+                    "5.webp",
+                    "6.webp",
+                    "7.webp",
+                    "8.webp",
+                    "9.webp",
+                    "10.webp",
+                    "11.webp",
+                    "12.webp",
+                    "13.jpg",
+                    "14.webp",
+                    "15.webp",
+                    "16.webp",
+                    "17.jpg",
+                    "18.webp",
+                    "19.jpg",
+                    "20.webp",
+                    "21.webp",
+                    "22.webp",
+                    "23.jpg",
+                    "24.webp",
+                    "25.jpg",
+                    "26.jpg",
+                    "27.jpg",
+                    "28.jpg",
+                    "29.webp",
+                    "30.webp",
+                    "31.jpg",
+                    "32.jpg",
+                    "33.webp"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/hinh-bong-nguoi/cover-b06fcd85-c861-46f8-8d79-b21efb2c9a11.webp"
