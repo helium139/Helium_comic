@@ -22096,6 +22096,20 @@
                     "27.webp",
                     "28.webp"
                 ]
+            },
+            {
+                "id": 4,
+                "title": "Chap 4",
+                "createAt": "2026-12-16T15:42:31.411Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/buoc-ngoat-new-turn/chap4/_revision-1797435751363-2234036422",
+                "pages": 5,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/buoc-ngoat-new-turn/cover-6e419ddc-6779-4d19-ab66-930d3f034697.webp"
