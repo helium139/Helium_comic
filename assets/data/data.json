@@ -18527,6 +18527,21 @@
                     "5.jpg",
                     "6.jpg"
                 ]
+            },
+            {
+                "id": 12,
+                "title": "Chap 12 - H+",
+                "createAt": "2026-12-16T12:44:30.435Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/xin-cuu-con-khoi-cai-ac/chap12/_revision-1797425070381-316703088",
+                "pages": 6,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg",
+                    "6.jpg"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/xin-cuu-con-khoi-cai-ac/cover-f3c44a1f-5208-4e55-aa1b-e389b733ed48.webp"
