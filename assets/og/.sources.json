@@ -452,13 +452,13 @@
       "image_sha256": "66cb08228f94257cdc3ff59e58bfd6cc8f1251653758a53b0d90654ee7721721"
     },
     "ben-duoi-be-mat": {
-      "url": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/ben-duoi-be-mat/cover-7d0d70bf-9f63-4056-9fe3-b4c3ed795770.jpg",
-      "etag": "\"43e809cc60cf4d7c94204a1f16facb81\"",
-      "last_modified": "Thu, 17 Dec 2026 15:30:46 GMT",
-      "cover_sha256": "ac73431c1053e054c6499481932614765c6c7cf810c816a49cf2807ebcdb3aa9",
-      "cover_width": 183,
-      "cover_height": 275,
-      "image_sha256": "06345044ba73488547ddadc52ade9b0580a77c80bc416b68b2761b9dac9f35f8"
+      "url": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/ben-duoi-be-mat/cover-e1711b61-28ab-4351-933b-454b8da873a3.webp",
+      "etag": "\"bd64fb91776cec039ca4a78b13960c3c\"",
+      "last_modified": "Thu, 17 Dec 2026 15:32:41 GMT",
+      "cover_sha256": "26354342a7af06fd7daabdf38a41a980b95a974f8f8b7dcdceb2956bdb118388",
+      "cover_width": 1920,
+      "cover_height": 2880,
+      "image_sha256": "01c051cd9f10d30fd2eb5ecc94d78d81dff94226e259680ab03e6c56bf890d6f"
     }
   }
 }
