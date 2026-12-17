@@ -22550,7 +22550,7 @@
             "Drama",
             "Webtoon"
         ],
-        "isRawCaughtUp": false,
+        "isRawCaughtUp": true,
         "teamId": "truyennhamay",
         "team": "Truyện Nhà Mây",
         "adminPick": false,
