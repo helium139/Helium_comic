@@ -450,6 +450,15 @@
       "cover_width": 960,
       "cover_height": 1392,
       "image_sha256": "66cb08228f94257cdc3ff59e58bfd6cc8f1251653758a53b0d90654ee7721721"
+    },
+    "ben-duoi-be-mat": {
+      "url": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/ben-duoi-be-mat/cover-7d0d70bf-9f63-4056-9fe3-b4c3ed795770.jpg",
+      "etag": "\"43e809cc60cf4d7c94204a1f16facb81\"",
+      "last_modified": "Thu, 17 Dec 2026 15:30:46 GMT",
+      "cover_sha256": "ac73431c1053e054c6499481932614765c6c7cf810c816a49cf2807ebcdb3aa9",
+      "cover_width": 183,
+      "cover_height": 275,
+      "image_sha256": "06345044ba73488547ddadc52ade9b0580a77c80bc416b68b2761b9dac9f35f8"
     }
   }
 }
