@@ -13712,6 +13712,21 @@
                     "53.webp",
                     "54.webp"
                 ]
+            },
+            {
+                "id": 13,
+                "title": "Chap 13 - Hẹn Hò",
+                "createAt": "2026-12-17T17:31:15.080Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/ngay-mai-khong-he-ton-tai/chap13/_revision-1797528675029-3681306294",
+                "pages": 6,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg",
+                    "6.jpg"
+                ]
             }
         ],
         "isRawCaughtUp": true
