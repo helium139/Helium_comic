@@ -22555,7 +22555,39 @@
         "team": "Truyện Nhà Mây",
         "adminPick": false,
         "pickOrder": 999,
-        "chapters": [],
+        "chapters": [
+            {
+                "id": 1,
+                "title": "Chap 1",
+                "createAt": "2026-12-17T15:34:40.359Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/ben-duoi-be-mat/chap1/_revision-1797521680031-790325360",
+                "pages": 22,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.webp",
+                    "5.jpg",
+                    "6.jpg",
+                    "7.jpg",
+                    "8.jpg",
+                    "9.jpg",
+                    "10.jpg",
+                    "11.jpg",
+                    "12.jpg",
+                    "13.jpg",
+                    "14.jpg",
+                    "15.jpg",
+                    "16.jpg",
+                    "17.jpg",
+                    "18.jpg",
+                    "19.jpg",
+                    "20.jpg",
+                    "21.jpg",
+                    "22.webp"
+                ]
+            }
+        ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/ben-duoi-be-mat/cover-e1711b61-28ab-4351-933b-454b8da873a3.webp"
     }
 }
