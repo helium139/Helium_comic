@@ -263,13 +263,13 @@
       "image_sha256": "d012558dd16aec13becee28a94a0dad31386e6235660ececc3cc977eb3070176"
     },
     "love-me-animal": {
-      "url": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/love-me-animal/cover-4a8ff90f-61c0-4c5c-9c4e-a29c6ac2696d.webp",
-      "etag": "\"ae3ecb5ffccdb564316ff250c975869f\"",
-      "last_modified": "Tue, 20 Oct 2026 10:03:49 GMT",
-      "cover_sha256": "9f20ac9485e483143029013f2807f54c0420ea6c15d10e03f4f0a143667e9799",
+      "url": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/love-me-animal/cover-99d2f0a8-3969-4209-ae06-0f9bbee11a91.webp",
+      "etag": "\"e1c33aa66676fdc291d94d8ac328d879\"",
+      "last_modified": "Fri, 18 Dec 2026 19:33:52 GMT",
+      "cover_sha256": "14f696304b1f2bf921a6ab347d344e862fea0378fb6fea04e19d998c0c73e59f",
       "cover_width": 480,
       "cover_height": 701,
-      "image_sha256": "fef4d56c252a90c131af06e981ddcffd64744a95c89f95471ac8c9575e39b75c"
+      "image_sha256": "4a1ba3b0cc29dfbdc8313e0858f0be4cda9dfeb1a05eb182788fde714f95d7b4"
     },
     "way-of-practice": {
       "url": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/way-of-practice/cover.webp",
