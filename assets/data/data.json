@@ -22180,6 +22180,25 @@
                     "9.jpg",
                     "10.jpg"
                 ]
+            },
+            {
+                "id": 4,
+                "title": "Chap 4 - Con Chó Điên Của Blackwood",
+                "createAt": "2026-12-19T15:35:26.190Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/khac-che-hoan-hao/chap4/_revision-1797694526142-1712799918",
+                "pages": 10,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg",
+                    "6.jpg",
+                    "7.jpg",
+                    "8.jpg",
+                    "9.jpg",
+                    "10.jpg"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/khac-che-hoan-hao/cover-f4ffe3de-86be-4385-951b-8ab5f49fed09.webp"
