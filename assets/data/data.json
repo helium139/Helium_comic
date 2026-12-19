@@ -22976,6 +22976,21 @@
                     "5.jpg",
                     "6.jpg"
                 ]
+            },
+            {
+                "id": 2,
+                "title": "Chap 2 - Giải Cứu Con Tin",
+                "createAt": "2026-12-19T18:10:02.867Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/khong-the-quay-au/chap2/_revision-1797703802816-2841602572",
+                "pages": 6,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg",
+                    "6.webp"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/khong-the-quay-au/cover-a492f91a-6419-4ca9-8bea-e0cb1d10f266.webp"
