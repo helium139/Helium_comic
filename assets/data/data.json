@@ -18369,8 +18369,8 @@
         "isRawCaughtUp": true,
         "teamId": "heliumtg",
         "team": "HeliumTG",
-        "adminPick": true,
-        "pickOrder": 1,
+        "adminPick": false,
+        "pickOrder": 999,
         "chapters": [
             {
                 "id": 1,
@@ -18762,7 +18762,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 2,
+        "pickOrder": 1,
         "chapters": [
             {
                 "id": 1,
@@ -19208,7 +19208,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 3,
+        "pickOrder": 2,
         "chapters": [
             {
                 "id": 1,
@@ -19644,7 +19644,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 4,
+        "pickOrder": 3,
         "chapters": [
             {
                 "id": 1,
@@ -19982,7 +19982,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 5,
+        "pickOrder": 4,
         "chapters": [
             {
                 "id": 1,
@@ -20706,7 +20706,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 6,
+        "pickOrder": 5,
         "chapters": [
             {
                 "id": 1,
@@ -21268,7 +21268,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 7,
+        "pickOrder": 6,
         "chapters": [
             {
                 "id": 1,
@@ -21647,7 +21647,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 8,
+        "pickOrder": 7,
         "chapters": [
             {
                 "id": 1,
@@ -22062,7 +22062,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 9,
+        "pickOrder": 8,
         "chapters": [
             {
                 "id": 1,
@@ -22224,7 +22224,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 10,
+        "pickOrder": 9,
         "chapters": [
             {
                 "id": 1,
@@ -22935,5 +22935,33 @@
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/ben-duoi-be-mat/cover-e1711b61-28ab-4351-933b-454b8da873a3.webp"
+    },
+    "khong-the-quay-au": {
+        "title": "Không Thể Quay Đầu",
+        "original_title": "귀환 불능 지점, Point Of No Return",
+        "author": "비욘드",
+        "status": "Ongoing",
+        "description": "Tại phòng họp tác chiến, Woo Seongwon lần đầu chạm mặt Je Ijun, người cộng sự mới vừa gia nhập đội.\n\nNgay từ lần đầu gặp mặt, Ijun đã chẳng ngần ngại buông lời tán tỉnh, khiến Seongwon chỉ cảm thấy phiền phức.\n\nThế nhưng, sau khi cùng nhau tham chiến, Seongwon được tận mắt chứng kiến thực lực thật sự của Ijun, người mà anh vốn cho là có phần bông đùa, và dần thay đổi cách nhìn về cậu…\n\nWoo Seongwon, người đàn ông tự nguyện bước ra chiến trường. Je Ijun, người đàn ông đánh cược cả cuộc đời mình chỉ để tìm kiếm Seongwon và xuất hiện trước mặt anh.",
+        "tags": [
+            "Công Nhỏ Tuổi Hơn",
+            "Công Chó Lớn",
+            "Mỹ Nam Công",
+            "Thụ Lạnh Nhạt",
+            "Cường Thụ",
+            "Thụ Lớn Tuổi Hơn",
+            "Thụ Tài Giỏi",
+            "Mỹ Nam Thụ",
+            "Thụ Mang Tổn Thương",
+            "Hiện Đại",
+            "Gặp Lại",
+            "Tình Đầu"
+        ],
+        "isRawCaughtUp": true,
+        "teamId": "heliumtg",
+        "team": "HeliumTG",
+        "adminPick": true,
+        "pickOrder": 10,
+        "chapters": [],
+        "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/khong-the-quay-au/cover-a492f91a-6419-4ca9-8bea-e0cb1d10f266.webp"
     }
 }
