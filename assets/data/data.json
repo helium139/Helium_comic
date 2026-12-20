@@ -22823,6 +22823,23 @@
                     "12.jpg",
                     "13.webp"
                 ]
+            },
+            {
+                "id": 9,
+                "title": "Chap 9",
+                "createAt": "2026-12-20T14:06:12.922Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/tuyet-au-mua/chap9/_revision-1797775572710-1190142178",
+                "pages": 8,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg",
+                    "6.jpg",
+                    "7.jpg",
+                    "8.webp"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/tuyet-au-mua/cover-5220f5b7-2ca5-4825-b220-2195bc1d957f.webp"
