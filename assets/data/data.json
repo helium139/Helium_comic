@@ -20726,6 +20726,22 @@
                     "37.jpg",
                     "38.webp"
                 ]
+            },
+            {
+                "id": 15,
+                "title": "Chap 15 - Cầu Nguyện Không Linh",
+                "createAt": "2026-12-20T16:54:18.051Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/chi-uong-nuoc-thoi/chap15/_revision-1797785657989-1785439568",
+                "pages": 7,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg",
+                    "6.jpg",
+                    "7.jpg"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/chi-uong-nuoc-thoi/cover-479254b3-2a69-4876-bdd0-3cb307ad2a89.webp"
