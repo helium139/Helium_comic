@@ -4538,6 +4538,46 @@
                     "5.jpg",
                     "6.jpg"
                 ]
+            },
+            {
+                "id": 32,
+                "title": "Chap 32 - H+",
+                "createAt": "2026-12-20T15:36:01.034Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/nhung-ieu-khong-the-cham-toi/chap32/_revision-1797780960974-2554839111",
+                "pages": 31,
+                "images": [
+                    "1.webp",
+                    "2.webp",
+                    "3.jpg",
+                    "4.webp",
+                    "5.webp",
+                    "6.webp",
+                    "7.webp",
+                    "8.jpg",
+                    "9.jpg",
+                    "10.webp",
+                    "11.jpg",
+                    "12.jpg",
+                    "13.webp",
+                    "14.jpg",
+                    "15.webp",
+                    "16.webp",
+                    "17.webp",
+                    "18.webp",
+                    "19.webp",
+                    "20.webp",
+                    "21.jpg",
+                    "22.webp",
+                    "23.webp",
+                    "24.webp",
+                    "25.webp",
+                    "26.jpg",
+                    "27.jpg",
+                    "28.jpg",
+                    "29.jpg",
+                    "30.webp",
+                    "31.webp"
+                ]
             }
         ],
         "isRawCaughtUp": true
