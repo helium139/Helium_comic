@@ -11477,6 +11477,24 @@
                     "85.webp",
                     "86.webp"
                 ]
+            },
+            {
+                "id": 16,
+                "title": "Chap 16",
+                "createAt": "2026-12-20T15:13:26.794Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/black-swan/chap16/_revision-1797779606730-2540121896",
+                "pages": 9,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg",
+                    "6.jpg",
+                    "7.jpg",
+                    "8.jpg",
+                    "9.jpg"
+                ]
             }
         ],
         "isRawCaughtUp": true
