@@ -468,6 +468,15 @@
       "cover_width": 480,
       "cover_height": 696,
       "image_sha256": "63d5c36d7bbbf5dd22115894dcb39453212d6b7c42ba1d0b3280db7e417ca35e"
+    },
+    "quy-ao-sao-kim": {
+      "url": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/cover-f02d4c5d-edab-480b-8f81-838d82775207.webp",
+      "etag": "\"7c7b5288e4022cbe74e89d958e4ff6f2\"",
+      "last_modified": "Mon, 21 Dec 2026 12:53:35 GMT",
+      "cover_sha256": "88ee5c92677f6541857ee24c019ca9acf8e70ccbeaa1845c6114579aea7ad48c",
+      "cover_width": 720,
+      "cover_height": 720,
+      "image_sha256": "847f792f4f391a36af2aa154da2a2fb6e20df0f638d5a59325f3445ec6d410fc"
     }
   }
 }
