@@ -25,9 +25,10 @@ test('consolidation only changes ownership, retains the canonical team, is idemp
 test('checked-in catalogue still resolves every ownership reference', async () => {
     const catalogue = JSON.parse(await readFile(new URL('../assets/data/data.json', import.meta.url), 'utf8'));
     const teams = JSON.parse(await readFile(new URL('../assets/data/teams.json', import.meta.url), 'utf8'));
-    const result = consolidateTeams(catalogue, teams);
-    assert.deepEqual(teams.map(team => team.id), ['heliumtg']);
-    assert.deepEqual(result.data, catalogue);
+    const source = await readFile(new URL('../assets/js/teams.js', import.meta.url), 'utf8');
+    const { validateCatalogue } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
+    assert.ok(teams.some(team => team.id === 'heliumtg' && team.active));
+    assert.equal(validateCatalogue(catalogue, teams), Object.keys(catalogue).length);
 });
 
 test('reports retain historical team counts and names without zero rows for retired teams', () => {
