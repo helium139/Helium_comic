@@ -19,8 +19,9 @@ async function refreshReadChapters() {
     try {
         const progress = await getReadingProgress(user.uid, mangaId);
         if (version !== progressVersion || user !== currentUser) return;
-        container.querySelectorAll(".chapter-item").forEach((item, index) => {
-            item.classList.toggle("chapter-read", isChapterRead(chapterManga, chapterManga.chapters[index].id, progress));
+        container.querySelectorAll(".chapter-item").forEach(item => {
+            const chapterId = decodeURIComponent(item.dataset.chapterId);
+            item.classList.toggle("chapter-read", isChapterRead(chapterManga, chapterId, progress));
         });
     } catch (error) {
         if (version === progressVersion && user === currentUser) {
@@ -458,13 +459,13 @@ const chapterContainer =
 
     if (!chapters.length) {
         chapterContainer.innerHTML = '<p class="chapter-empty">Chưa có chương nào. Vui lòng quay lại sau để đọc chương mới nhất.</p>';
-    } else chapters.forEach(chap => {
+    } else chapters.slice().reverse().forEach(chap => {
         if (!chap || chap.id === undefined || chap.id === null) return;
         const validDate = typeof chap.createAt === "string" && Number.isFinite(Date.parse(chap.createAt))
             ? chap.createAt.split("T")[0] : "Chưa cập nhật";
 
     chapterContainer.innerHTML += `
-        <div class="chapter-item">
+        <div class="chapter-item" data-chapter-id="${encodeURIComponent(chap.id)}">
 
             <a href="
                 ${chapterUrl(mangaId, chap.id)}">
