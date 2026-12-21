@@ -23326,7 +23326,21 @@
         "team": "HeliumTG",
         "adminPick": false,
         "pickOrder": 999,
-        "chapters": [],
+        "chapters": [
+            {
+                "id": 1,
+                "title": "Chap 1",
+                "createAt": "2026-12-21T12:54:31.133Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/chap1/_revision-1797857671053-1490873626",
+                "pages": 4,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg"
+                ]
+            }
+        ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/cover-f02d4c5d-edab-480b-8f81-838d82775207.webp"
     }
 }
