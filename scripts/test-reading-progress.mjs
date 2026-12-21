@@ -22,6 +22,30 @@ function helpers(overrides = {}) {
     vm.runInContext(source, context);
     return context;
 }
+
+test('manga detail lists newest chapters first and marks the matching chapter IDs as read', async () => {
+    const detail = (await readFile(new URL('../assets/js/comicpage.js', import.meta.url), 'utf8')).replace(/\r\n/g, '\n');
+    const chapters = [{id: 0}, {id: '1.5'}, {id: 'special/bonus'}];
+    const chapterContainer = {innerHTML: ''};
+    vm.runInNewContext(detail.slice(detail.indexOf('    if (!chapters.length)'), detail.indexOf('chapterManga = manga;')), {
+        chapters, chapterContainer, chapterUrl: (_, id) => encodeURIComponent(id), mangaId: 'demo'
+    });
+    const marked = [];
+    const items = [...chapterContainer.innerHTML.matchAll(/data-chapter-id="([^"]+)"/g)].map(([, chapterId]) => ({
+        dataset: {chapterId},
+        classList: {toggle(name, read) { assert.equal(name, 'chapter-read'); marked.push(read); }}
+    }));
+    assert.deepEqual(items.map(item => decodeURIComponent(item.dataset.chapterId)), ['special/bonus', '1.5', '0']);
+    assert.deepEqual(chapters.map(chapter => chapter.id), [0, '1.5', 'special/bonus']);
+    const refresh = detail.slice(detail.indexOf('async function refreshReadChapters()'), detail.indexOf('window.addEventListener("pageshow"'));
+    const container = {querySelectorAll: selector => selector === '.chapter-item' ? items : [], querySelector: () => null};
+    await vm.runInNewContext(refresh + 'refreshReadChapters()', {
+        progressVersion: 0, currentUser: {uid: 'reader'}, chapterManga: {chapters}, mangaId: 'demo',
+        document: {getElementById: () => container}, getReadingProgress: async () => ({chapterId: '1.5'}),
+        isChapterRead: helpers().isChapterRead
+    });
+    assert.deepEqual(marked, [false, true, true]);
+});
 const manga = { chapters: [0, 1, 2, 10, 10.5, 'extra', 'special'].map(id => ({ id })) };
 
 test('never-read, latest, new publication, decimals, zero and special IDs follow catalogue order', () => {
