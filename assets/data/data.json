@@ -23336,6 +23336,21 @@
                     "27.jpg",
                     "28.webp"
                 ]
+            },
+            {
+                "id": 7,
+                "title": "Chap 7",
+                "createAt": "2026-12-21T13:27:02.627Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/khong-the-quay-au/chap7/_revision-1797859622577-1307955078",
+                "pages": 6,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg",
+                    "6.webp"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/khong-the-quay-au/cover-a492f91a-6419-4ca9-8bea-e0cb1d10f266.webp"
