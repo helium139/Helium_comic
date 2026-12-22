@@ -12378,6 +12378,21 @@
                     "63.webp",
                     "64.webp"
                 ]
+            },
+            {
+                "id": 21,
+                "title": "Chap 20",
+                "createAt": "2026-12-22T14:32:51.566Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/melting-chocolate/chap21/_revision-1797949971505-4208092449",
+                "pages": 6,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg",
+                    "6.jpg"
+                ]
             }
         ],
         "isRawCaughtUp": true
