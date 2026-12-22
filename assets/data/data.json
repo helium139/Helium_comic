@@ -23473,6 +23473,19 @@
                     "8.webp",
                     "9.webp"
                 ]
+            },
+            {
+                "id": 5,
+                "title": "Chap 5",
+                "createAt": "2026-12-22T12:03:45.913Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/chap5/_revision-1797941025859-2609584722",
+                "pages": 4,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.webp"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/cover-f02d4c5d-edab-480b-8f81-838d82775207.webp"
