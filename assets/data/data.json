@@ -23503,6 +23503,22 @@
                     "7.jpg",
                     "8.jpg"
                 ]
+            },
+            {
+                "id": 7,
+                "title": "Chap 7",
+                "createAt": "2026-12-22T12:05:32.124Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/chap7/_revision-1797941132072-1569315496",
+                "pages": 7,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.webp",
+                    "4.jpg",
+                    "5.webp",
+                    "6.webp",
+                    "7.jpg"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/cover-f02d4c5d-edab-480b-8f81-838d82775207.webp"
