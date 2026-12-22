@@ -19684,6 +19684,22 @@
                     "6.jpg",
                     "7.jpg"
                 ]
+            },
+            {
+                "id": 9,
+                "title": "Ngoại Truyện 9",
+                "createAt": "2026-12-22T15:23:29.738Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/guild-member-next-door-ngoai-truyen/chap9/_revision-1797953009662-1803388028",
+                "pages": 7,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg",
+                    "6.jpg",
+                    "7.jpg"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/guild-member-next-door-ngoai-truyen/cover-3cde3d8a-905f-4bd0-b5ad-6da7e8b0cebf.webp"
