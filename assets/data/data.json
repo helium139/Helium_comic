@@ -18898,8 +18898,8 @@
         "isRawCaughtUp": true,
         "teamId": "heliumtg",
         "team": "HeliumTG",
-        "adminPick": true,
-        "pickOrder": 1,
+        "adminPick": false,
+        "pickOrder": 999,
         "chapters": [
             {
                 "id": 1,
@@ -19361,7 +19361,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 2,
+        "pickOrder": 1,
         "chapters": [
             {
                 "id": 1,
@@ -19813,7 +19813,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 3,
+        "pickOrder": 2,
         "chapters": [
             {
                 "id": 1,
@@ -20224,7 +20224,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 4,
+        "pickOrder": 3,
         "chapters": [
             {
                 "id": 1,
@@ -20964,7 +20964,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 5,
+        "pickOrder": 4,
         "chapters": [
             {
                 "id": 1,
@@ -21526,7 +21526,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 6,
+        "pickOrder": 5,
         "chapters": [
             {
                 "id": 1,
@@ -21905,7 +21905,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 7,
+        "pickOrder": 6,
         "chapters": [
             {
                 "id": 1,
@@ -22336,7 +22336,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 8,
+        "pickOrder": 7,
         "chapters": [
             {
                 "id": 1,
@@ -22498,7 +22498,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 9,
+        "pickOrder": 8,
         "chapters": [
             {
                 "id": 1,
@@ -23326,7 +23326,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 10,
+        "pickOrder": 9,
         "chapters": [
             {
                 "id": 1,
@@ -23756,5 +23756,36 @@
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/cover-f02d4c5d-edab-480b-8f81-838d82775207.webp"
+    },
+    "nhiet-o-duoi-tan-cay": {
+        "title": "Nhiệt Độ Dưới Tán Cây",
+        "original_title": "녹음의 온도",
+        "author": "청담",
+        "status": "Ongoing",
+        "description": "Yuyeon từng ôm ấp giấc mơ trở thành vận động viên bơi lội của đội tuyển quốc gia. Thế nhưng, sau khi mất cả cha lẫn mẹ trong một vụ tai nạn bất ngờ, cậu đành từ bỏ con đường bơi lội.\n\nMột ngày nọ, khi đang một mình chật vật nuôi nấng đứa em nhỏ đau ốm, Yuyeon bất ngờ nhận được lời đề nghị từ huấn luyện viên cũ, mời cậu đảm nhận vị trí quản lý đội tuyển quốc gia.\n\nMang theo bao nỗi niềm ngổn ngang, Yuyeon một lần nữa trở về hồ bơi.\n\nTại đây, cậu gặp Kwon Dohyeok, vị hoàng đế đường đua xanh đang sa sút phong độ.\n\nChẳng hiểu vì sao, Dohyeok lại đặc biệt lạnh nhạt với riêng Yuyeon.\n\nẤy vậy mà, hết lần này đến lần khác, hắn lại ngửi thấy mùi hương thảo mộc thoang thoảng tỏa ra từ người cậu…",
+        "tags": [
+            "Omegaverse",
+            "Gặp Lại",
+            "Tình Đầu",
+            "Công Khó Ở",
+            "Công Tài Giỏi",
+            "Mỹ Nam Công",
+            "Alpha Công",
+            "Công Nhỏ Tuổi Hơn",
+            "Công Trẻ Con",
+            "Thụ Tài Giỏi",
+            "Thụ Dịu Dàng",
+            "Mỹ Nhân Thụ",
+            "Thụ Mang Tổn Thương",
+            "Omega Thụ",
+            "19+"
+        ],
+        "isRawCaughtUp": true,
+        "teamId": "heliumtg",
+        "team": "HeliumTG",
+        "adminPick": true,
+        "pickOrder": 10,
+        "chapters": [],
+        "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/nhiet-o-duoi-tan-cay/cover-5d01bf7d-a49b-4e81-8358-2a9415a3b90a.jpg"
     }
 }
