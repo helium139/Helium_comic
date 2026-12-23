@@ -22250,6 +22250,22 @@
                     "6.jpg",
                     "7.jpg"
                 ]
+            },
+            {
+                "id": 9,
+                "title": "Chap 9",
+                "createAt": "2026-12-23T08:54:24.133Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/can-ho-ay-nang/chap9/_revision-1798016064058-34476994",
+                "pages": 7,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg",
+                    "6.jpg",
+                    "7.jpg"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/can-ho-ay-nang/cover-7b0c8a8d-c7ba-453e-a467-0ba51d9f1276.webp"
