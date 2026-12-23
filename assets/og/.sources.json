@@ -477,6 +477,15 @@
       "cover_width": 720,
       "cover_height": 720,
       "image_sha256": "847f792f4f391a36af2aa154da2a2fb6e20df0f638d5a59325f3445ec6d410fc"
+    },
+    "nhiet-o-duoi-tan-cay": {
+      "url": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/nhiet-o-duoi-tan-cay/cover-5d01bf7d-a49b-4e81-8358-2a9415a3b90a.jpg",
+      "etag": "\"ad80d02a9437e3d0fb38b60f3d1fc038\"",
+      "last_modified": "Wed, 23 Dec 2026 22:06:10 GMT",
+      "cover_sha256": "61170a82767ddb5c638f676efa62360a2cde72ec786a7f0e4acd29c2ca9206f5",
+      "cover_width": 720,
+      "cover_height": 1073,
+      "image_sha256": "3616c64f1de1397f383c69b0e0ffca2d02f668a4a25038a16c40bf84b840f76d"
     }
   }
 }
