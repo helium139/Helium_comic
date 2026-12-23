@@ -23701,6 +23701,18 @@
                     "12.webp",
                     "13.webp"
                 ]
+            },
+            {
+                "id": 9,
+                "title": "Chap 9",
+                "createAt": "2026-12-23T15:04:18.501Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/chap9/_revision-1798038258454-335978907",
+                "pages": 3,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/cover-f02d4c5d-edab-480b-8f81-838d82775207.webp"
