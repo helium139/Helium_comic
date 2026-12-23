@@ -23679,6 +23679,28 @@
                     "6.webp",
                     "7.jpg"
                 ]
+            },
+            {
+                "id": 8,
+                "title": "Chap 8",
+                "createAt": "2026-12-23T15:02:38.108Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/chap8/_revision-1798038158058-2852196814",
+                "pages": 13,
+                "images": [
+                    "1.webp",
+                    "2.webp",
+                    "3.jpg",
+                    "4.webp",
+                    "5.webp",
+                    "6.webp",
+                    "7.webp",
+                    "8.webp",
+                    "9.webp",
+                    "10.webp",
+                    "11.webp",
+                    "12.webp",
+                    "13.webp"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/cover-f02d4c5d-edab-480b-8f81-838d82775207.webp"
