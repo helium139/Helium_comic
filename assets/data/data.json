@@ -23713,6 +23713,20 @@
                     "2.jpg",
                     "3.jpg"
                 ]
+            },
+            {
+                "id": 10,
+                "title": "Chap 10",
+                "createAt": "2026-12-23T15:06:03.861Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/chap10/_revision-1798038363814-30179287",
+                "pages": 5,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/cover-f02d4c5d-edab-480b-8f81-838d82775207.webp"
