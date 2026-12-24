@@ -23915,6 +23915,20 @@
                     "5.jpg",
                     "6.jpg"
                 ]
+            },
+            {
+                "id": 3,
+                "title": "Chap 3",
+                "createAt": "2026-12-24T15:53:10.584Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/nhiet-o-duoi-tan-cay/chap3/_revision-1798127590520-3270188655",
+                "pages": 5,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/nhiet-o-duoi-tan-cay/cover-5d01bf7d-a49b-4e81-8358-2a9415a3b90a.jpg"
