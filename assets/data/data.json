@@ -23933,9 +23933,9 @@
             {
                 "id": 4,
                 "title": "Chap 4",
-                "createAt": "2026-12-24T15:59:01.248Z",
-                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/nhiet-o-duoi-tan-cay/chap4/_revision-1798127941203-4244119402",
-                "pages": 51,
+                "createAt": "2026-12-24T00:00:00.000Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/nhiet-o-duoi-tan-cay/chap4/_revision-1798128971199-957742599",
+                "pages": 53,
                 "images": [
                     "1.jpg",
                     "2.jpg",
@@ -23987,7 +23987,9 @@
                     "48.jpg",
                     "49.jpg",
                     "50.jpg",
-                    "51.jpg"
+                    "51.jpg",
+                    "52.jpg",
+                    "53.jpg"
                 ]
             },
             {
