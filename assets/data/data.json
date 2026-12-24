@@ -23900,6 +23900,21 @@
                     "68.jpg",
                     "69.jpg"
                 ]
+            },
+            {
+                "id": 2,
+                "title": "Chap 2",
+                "createAt": "2026-12-24T13:04:51.439Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/nhiet-o-duoi-tan-cay/chap2/_revision-1798117491391-792634928",
+                "pages": 6,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg",
+                    "6.jpg"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/nhiet-o-duoi-tan-cay/cover-5d01bf7d-a49b-4e81-8358-2a9415a3b90a.jpg"
