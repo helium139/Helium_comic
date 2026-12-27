@@ -19578,8 +19578,8 @@
         "isRawCaughtUp": true,
         "teamId": "heliumtg",
         "team": "HeliumTG",
-        "adminPick": true,
-        "pickOrder": 1,
+        "adminPick": false,
+        "pickOrder": 999,
         "chapters": [
             {
                 "id": 1,
@@ -20031,7 +20031,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 2,
+        "pickOrder": 1,
         "chapters": [
             {
                 "id": 1,
@@ -20442,7 +20442,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 3,
+        "pickOrder": 2,
         "chapters": [
             {
                 "id": 1,
@@ -21199,7 +21199,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 4,
+        "pickOrder": 3,
         "chapters": [
             {
                 "id": 1,
@@ -21761,7 +21761,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 5,
+        "pickOrder": 4,
         "chapters": [
             {
                 "id": 1,
@@ -22140,7 +22140,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 6,
+        "pickOrder": 5,
         "chapters": [
             {
                 "id": 1,
@@ -22571,7 +22571,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 7,
+        "pickOrder": 6,
         "chapters": [
             {
                 "id": 1,
@@ -22751,7 +22751,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 8,
+        "pickOrder": 7,
         "chapters": [
             {
                 "id": 1,
@@ -23579,7 +23579,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 9,
+        "pickOrder": 8,
         "chapters": [
             {
                 "id": 1,
@@ -24115,7 +24115,7 @@
         "teamId": "heliumtg",
         "team": "HeliumTG",
         "adminPick": true,
-        "pickOrder": 10,
+        "pickOrder": 9,
         "chapters": [
             {
                 "id": 1,
@@ -24363,5 +24363,36 @@
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/nhiet-o-duoi-tan-cay/cover-5d01bf7d-a49b-4e81-8358-2a9415a3b90a.jpg"
+    },
+    "cabaret-night": {
+        "title": "Cabaret Night",
+        "original_title": "카바레 나이트",
+        "author": "블루",
+        "status": "Ongoing",
+        "description": "“​​Nếu anh không phiền… liệu anh có thể mua tôi được không?”\n\nChoi Yujae, một nhân viên phục vụ tại hộp đêm, ngày ngày bán rượu giả để trả nợ.\n\nKể từ đêm bị Kang Sanhyeok phát hiện chuyện bán rượu giả, lòng chiếm hữu của hắn đã khiến Yujae hoàn toàn mất đường làm ăn.\n\nKhách khứa lần lượt tránh mặt, đến cả kế sinh nhai cũng bị cắt đứt. Cuối cùng, Yujae đành phải bám víu lấy chính người đàn ông đã đẩy mình vào bước đường cùng…\n\n“Chỉ cần làm thêm 80 lần nữa thôi mà, sao lại khóc dữ thế?”",
+        "tags": [
+            "Tài Phiệt Công",
+            "Cường Công",
+            "Công Giỏi Trêu Ghẹo",
+            "Công Mưu Mô",
+            "Công Thiện Chiến Trên Giường",
+            "Thụ Xinh Đẹp",
+            "Thụ Ngây Thơ",
+            "Thụ Nhút Nhát",
+            "Thụ Bị Ngược",
+            "Thụ Cả Tin",
+            "Thụ Mang Tổn Thương",
+            "Tình Một Đêm",
+            "Ngược Tâm",
+            "Bl Ngọt Ngào",
+            "Truyện Ngắn"
+        ],
+        "isRawCaughtUp": false,
+        "teamId": "heliumtg",
+        "team": "HeliumTG",
+        "adminPick": true,
+        "pickOrder": 10,
+        "chapters": [],
+        "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/cabaret-night/cover-163af0de-aa2d-47be-9d8d-019698666e29.webp"
     }
 }
