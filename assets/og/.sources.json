@@ -486,6 +486,15 @@
       "cover_width": 720,
       "cover_height": 1073,
       "image_sha256": "3616c64f1de1397f383c69b0e0ffca2d02f668a4a25038a16c40bf84b840f76d"
+    },
+    "cabaret-night": {
+      "url": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/cabaret-night/cover-163af0de-aa2d-47be-9d8d-019698666e29.webp",
+      "etag": "\"5932ae8b05c384a7e6057f9bad36cb12\"",
+      "last_modified": "Sun, 27 Dec 2026 18:05:31 GMT",
+      "cover_sha256": "22e396e1d9276090036ec4a29762165d00bdbe9ce8902d3261ea87679da44571",
+      "cover_width": 480,
+      "cover_height": 696,
+      "image_sha256": "3e0a2a0721b519b2515fcef7031848b2ef228703ce594739da0af164f70cf16d"
     }
   }
 }
