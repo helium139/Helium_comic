@@ -20103,9 +20103,9 @@
             {
                 "id": 10,
                 "title": "Ngoại Truyện 10",
-                "createAt": "2026-12-29T14:43:36.187Z",
-                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/guild-member-next-door-ngoai-truyen/chap10/_revision-1798555416120-2061957731",
-                "pages": 61,
+                "createAt": "2026-12-29T00:00:00.000Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/guild-member-next-door-ngoai-truyen/chap10/_revision-1798556352389-3172940985",
+                "pages": 70,
                 "images": [
                     "1.jpg",
                     "2.jpg",
@@ -20167,7 +20167,16 @@
                     "58.jpg",
                     "59.jpg",
                     "60.jpg",
-                    "61.jpg"
+                    "61.jpg",
+                    "62.jpg",
+                    "63.jpg",
+                    "64.jpg",
+                    "65.jpg",
+                    "66.jpg",
+                    "67.jpg",
+                    "68.jpg",
+                    "69.jpg",
+                    "70.jpg"
                 ]
             }
         ],
