@@ -23148,6 +23148,21 @@
                     "49.webp",
                     "50.webp"
                 ]
+            },
+            {
+                "id": 6,
+                "title": "Chap 6 - Hai Đứa Gay...",
+                "createAt": "2026-12-29T15:18:43.277Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/buoc-ngoat-new-turn/chap6/_revision-1798557523228-3545396646",
+                "pages": 6,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg",
+                    "6.jpg"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/buoc-ngoat-new-turn/cover-6e419ddc-6779-4d19-ab66-930d3f034697.webp"
