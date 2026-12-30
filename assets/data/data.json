@@ -24397,6 +24397,20 @@
                     "12.jpg",
                     "13.jpg"
                 ]
+            },
+            {
+                "id": 12,
+                "title": "Chap 12",
+                "createAt": "2026-12-30T17:33:03.993Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/chap12/_revision-1798651983948-368542298",
+                "pages": 5,
+                "images": [
+                    "1.jpg",
+                    "2.webp",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/cover-f02d4c5d-edab-480b-8f81-838d82775207.webp"
