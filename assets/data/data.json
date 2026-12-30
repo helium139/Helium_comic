@@ -24411,6 +24411,25 @@
                     "4.jpg",
                     "5.jpg"
                 ]
+            },
+            {
+                "id": 13,
+                "title": "Chap 13",
+                "createAt": "2026-12-30T17:33:47.317Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/chap13/_revision-1798652027269-239318561",
+                "pages": 10,
+                "images": [
+                    "1.webp",
+                    "2.webp",
+                    "3.webp",
+                    "4.webp",
+                    "5.jpg",
+                    "6.webp",
+                    "7.webp",
+                    "8.webp",
+                    "9.webp",
+                    "10.webp"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/cover-f02d4c5d-edab-480b-8f81-838d82775207.webp"
