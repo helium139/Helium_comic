@@ -19671,16 +19671,17 @@
             {
                 "id": 13,
                 "title": "Chap 13",
-                "createAt": "2026-12-30T17:32:15.861Z",
-                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/nhat-ky-uoc-meo-hoang-chon-lam-chu/chap13/_revision-1798651935814-203182188",
-                "pages": 6,
+                "createAt": "2026-12-30T00:00:00.000Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/nhat-ky-uoc-meo-hoang-chon-lam-chu/chap13/_revision-1798652969725-3677389543",
+                "pages": 7,
                 "images": [
                     "1.jpg",
                     "2.jpg",
-                    "3.jpg",
+                    "3.webp",
                     "4.jpg",
                     "5.jpg",
-                    "6.jpg"
+                    "6.jpg",
+                    "7.jpg"
                 ]
             }
         ],
