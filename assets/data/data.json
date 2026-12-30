@@ -2752,9 +2752,9 @@
             {
                 "id": 24,
                 "title": "Chap 24",
-                "createAt": "2026-12-28T17:34:10.759Z",
-                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/xich-ho/chap24/_revision-1798479250699-1036449528",
-                "pages": 58,
+                "createAt": "2026-12-28T00:00:00.000Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/xich-ho/chap24/_revision-1798624801260-152325327",
+                "pages": 57,
                 "images": [
                     "1.jpg",
                     "2.jpg",
@@ -2812,8 +2812,7 @@
                     "54.jpg",
                     "55.jpg",
                     "56.jpg",
-                    "57.jpg",
-                    "58.jpg"
+                    "57.jpg"
                 ]
             }
         ],
