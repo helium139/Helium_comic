@@ -19181,6 +19181,21 @@
                     "44.webp",
                     "45.webp"
                 ]
+            },
+            {
+                "id": 14,
+                "title": "Chap 14 - Đánh Dấu Chủ Quyền",
+                "createAt": "2026-12-30T06:36:38.481Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/xin-cuu-con-khoi-cai-ac/chap14/_revision-1798612598430-1560253714",
+                "pages": 6,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg",
+                    "6.jpg"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/xin-cuu-con-khoi-cai-ac/cover-f3c44a1f-5208-4e55-aa1b-e389b733ed48.webp"
