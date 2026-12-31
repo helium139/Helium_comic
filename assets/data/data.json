@@ -11719,6 +11719,23 @@
                     "8.jpg",
                     "9.jpg"
                 ]
+            },
+            {
+                "id": 17,
+                "title": "Chap 17",
+                "createAt": "2026-12-31T17:16:13.449Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/black-swan/chap17/_revision-1798737373398-3014460543",
+                "pages": 8,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg",
+                    "6.jpg",
+                    "7.jpg",
+                    "8.jpg"
+                ]
             }
         ],
         "isRawCaughtUp": true
