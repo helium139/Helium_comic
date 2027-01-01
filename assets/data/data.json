@@ -24611,6 +24611,23 @@
                     "9.webp",
                     "10.webp"
                 ]
+            },
+            {
+                "id": 16,
+                "title": "Chap 16 - H+",
+                "createAt": "2027-01-01T10:04:59.450Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/chap16/_revision-1798797899364-3625557284",
+                "pages": 8,
+                "images": [
+                    "1.jpg",
+                    "2.webp",
+                    "3.webp",
+                    "4.webp",
+                    "5.webp",
+                    "6.webp",
+                    "7.webp",
+                    "8.webp"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/cover-f02d4c5d-edab-480b-8f81-838d82775207.webp"
