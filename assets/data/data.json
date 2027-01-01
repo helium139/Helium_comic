@@ -10310,6 +10310,21 @@
                     "5.jpg",
                     "6.jpg"
                 ]
+            },
+            {
+                "id": 16,
+                "title": "Chap 16",
+                "createAt": "2027-01-01T17:52:48.103Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/giac-mo-xui-xeo-unlucky-dream/chap16/_revision-1798825968045-3809873173",
+                "pages": 6,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg",
+                    "5.jpg",
+                    "6.jpg"
+                ]
             }
         ],
         "isRawCaughtUp": true
