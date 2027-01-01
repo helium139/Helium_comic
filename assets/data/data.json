@@ -24628,6 +24628,23 @@
                     "7.webp",
                     "8.webp"
                 ]
+            },
+            {
+                "id": 17,
+                "title": "Chap 17",
+                "createAt": "2027-01-01T10:07:08.774Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/chap17/_revision-1798798028722-1777735224",
+                "pages": 8,
+                "images": [
+                    "1.jpg",
+                    "2.webp",
+                    "3.webp",
+                    "4.webp",
+                    "5.webp",
+                    "6.webp",
+                    "7.webp",
+                    "8.webp"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/cover-f02d4c5d-edab-480b-8f81-838d82775207.webp"
