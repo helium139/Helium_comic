@@ -24675,6 +24675,19 @@
                     "7.webp",
                     "8.webp"
                 ]
+            },
+            {
+                "id": 18,
+                "title": "Chap 18",
+                "createAt": "2027-01-01T18:18:40.909Z",
+                "folder": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/chap18/_revision-1798827520862-2582208191",
+                "pages": 4,
+                "images": [
+                    "1.jpg",
+                    "2.jpg",
+                    "3.jpg",
+                    "4.jpg"
+                ]
             }
         ],
         "cover": "https://pub-a0cc60d51c6e4ebab81ee134d3dada9e.r2.dev/quy-ao-sao-kim/cover-f02d4c5d-edab-480b-8f81-838d82775207.webp"
